@@ -1,9 +1,8 @@
 # @evolutese/react
 
-## 0.1.1
+## 0.2.0
 
-### Patch Changes
+### Minor Changes
 
-- f0b8296: Fix repository URL to point to the evolutese org repo
-- Updated dependencies [f0b8296]
-  - @evolutese/shared@0.1.1
+- Initial open-core release. React components and hooks for agent-powered UIs.
+  - @evolutese/runtime@0.2.0
