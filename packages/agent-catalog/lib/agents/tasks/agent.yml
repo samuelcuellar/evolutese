@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=https://evolutese.com/schemas/agent.schema.json
+id: tasks
+name: Task Agent
+version: "1.0.0"
+metadata:
+  ownerType: system
+  visibility: public
+  status: active
+description: Manages personal or work tasks
+connectors:
+  - db
+  - llm
+
+actions:
+  - id: normalize_payload
+    connector: llm
+    description: Normalize incoming task payloads and enforce defaults
+    params:
+      objective: Normalize incoming task payloads and enforce defaults.
+      guidance: |
+        - Trim whitespace and collapse repeated spaces in free-text fields.
+        - Ensure description defaults to an empty string when not provided.
+        - Default priority to "medium" when omitted and validate the supplied value.
+        - Normalize tags into a de-duplicated lower-case array.
+      outputSchema:
+        type: object
+        required: [title, status, priority]
+        properties:
+          title: { type: string }
+          description: { type: string }
+          status: { type: string, default: open }
+          priority: { type: string }
+          due_date: { type: string }
+          tags:
+            type: array
+            items: { type: string }
+
+  - id: save_task
+    connector: db
+    description: Insert a task into the tasks collection
+    params:
+      collection: tasks
+      operation: insert_one
+
+  - id: update_task
+    connector: db
+    description: Mark a task as completed
+    params:
+      collection: tasks
+      operation: update_one
+      id_field: task_id
+      update:
+        $set:
+          status: completed
+          completed_at: "{{now}}"
+
+intents:
+  - name: create_task
+    type: workflow
+    description: Creates a structured task entry with due dates, priority, and optional tags.
+    input_schema:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 3
+        description: { type: string }
+        due_date:
+          type: string
+          format: date
+        priority:
+          type: string
+          enum: [low, medium, high]
+          default: medium
+        tags:
+          type: array
+          items: { type: string }
+    validation:
+      - field: due_date
+        rule: gte_today
+        message: Due date must be today or later when provided.
+    output_schema:
+      type: object
+      required: [_id, title, status]
+      properties:
+        _id: { type: string }
+        title: { type: string }
+        status:
+          type: string
+          enum: [open]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        due_date:
+          type: string
+          format: date
+        tags:
+          type: array
+          items: { type: string }
+    steps:
+      - id: normalize
+        action: normalize_payload
+        description: Clean and enrich the payload
+
+      - id: save
+        action: save_task
+        description: Insert the normalized payload into the tasks collection
+        params:
+          document: "{{normalize}}"
+
+  - name: list_tasks
+    type: workflow
+    preferred_view: table
+    description: Retrieves tasks filtered by status and optional tag.
+    input_schema:
+      type: object
+      properties:
+        filter_status:
+          type: string
+          enum: [open, completed, all]
+          default: open
+        tag: { type: string }
+    output_schema:
+      type: array
+      items:
+        type: object
+        properties:
+          _id: { type: string }
+          title: { type: string }
+          status: { type: string }
+          priority: { type: string }
+          due_date: { type: string }
+          tags:
+            type: array
+            items: { type: string }
+    steps:
+      - id: fetch
+        action: db
+        description: Query tasks with filters
+        params:
+          collection: tasks
+          filter_template: |
+            { "status": "{{filter_status}}", "tags": "{{tag}}" }
+          notes: Omit status constraint when filter_status is "all"; ignore tag when null or empty.
+
+  - name: complete_task
+    type: workflow
+    description: Marks a task as completed.
+    input_schema:
+      type: object
+      required: [task_id]
+      properties:
+        task_id: { type: string }
+    output_schema:
+      type: object
+      required: [task_id, status]
+      properties:
+        task_id: { type: string }
+        status:
+          type: string
+          enum: [completed]
+    steps:
+      - id: update
+        action: update_task
+        description: Set the task status to completed

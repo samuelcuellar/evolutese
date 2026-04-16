@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://evolutese.com/schemas/agent.schema.json
+id: claim
+name: Claim Agent
+version: "1.0.0"
+metadata:
+  ownerType: system
+  visibility: public
+  status: active
+description: Registers and manages customer or internal claims
+connectors:
+  - db
+  - llm
+  - mail
+
+intents:
+  - name: register_claim
+    type: workflow
+    description: Registers and manages structured claim submissions from customers or internal teams.
+    preferred_view: document
+    input_schema:
+      type: object
+      required:
+        - claimant_name
+        - claimant_email
+        - date_of_incident
+        - category
+        - description
+      properties:
+        claimant_name:
+          type: string
+        claimant_email:
+          type: string
+          format: email
+        date_of_incident:
+          type: string
+          format: date
+        category:
+          type: string
+          enum: [product, service, delivery, billing, other]
+        description:
+          type: string
+          minLength: 10
+        attachments:
+          type: array
+          items: { type: string }
+    validation:
+      - field: date_of_incident
+        rule: lte_today
+        message: Date of incident cannot be in the future.
+      - field: description
+        rule: min_length
+        value: 10
+        message: Description must contain at least ten characters.
+    output_schema:
+      type: object
+      required:
+        - claim_id
+        - status
+        - summary
+      properties:
+        claim_id: { type: string }
+        status:
+          type: string
+          enum: [registered]
+        summary: { type: string }
+    steps:
+      - id: normalize_payload
+        action: normalize_payload
+        description: Sanitize and align the payload with the schema
+
+      - id: save_claim
+        action: save_claim
+        description: Persist the normalized claim
+        params:
+          document: "{{normalize_payload}}"
+
+      - id: summarize
+        action: llm
+        description: Generate a short synopsis of the claim
+        params:
+          prompt: |
+            You are a claims specialist summarizing structured claim submissions.
+            Write a concise 2-3 sentence summary that states:
+            - claimant name and claim category
+            - incident date and the essence of the description
+            - mention if attachments are provided
+            Use neutral language and only reference facts found in the payload below.
+            Payload: {{normalize_payload}}
+
+actions:
+  - id: normalize_payload
+    connector: llm
+    description: Standardize claim payload fields and enforce schema defaults
+    params:
+      objective: Standardize claim payload fields and enforce schema defaults.
+      guidance: |
+        - Trim whitespace from claimant_name and claimant_email.
+        - Lowercase and validate the category field.
+        - Ensure attachments is always an array of strings.
+        - Preserve the original description text for auditing.
+
+  - id: save_claim
+    connector: db
+    description: Insert claim into the claims collection
+    params:
+      collection: claims
+      operation: insert_one
+
+  - id: send_confirmation_email
+    connector: mail
+    description: Send confirmation email to the claimant
+    params:
+      to: "{{claimant_email}}"
+      subject: "Claim registered"
+      body: |
+        Hello {{claimant_name}},
+        Your {{category}} claim dated {{date_of_incident}} has been registered under ID {{claim_id}}.
+        Summary: {{summary}}
+        We will notify you of further updates or required actions.

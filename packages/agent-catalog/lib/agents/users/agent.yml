@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://evolutese.com/schemas/agent.schema.json
+id: users
+name: Users
+version: "1.0.0"
+metadata:
+  ownerType: system
+  visibility: public
+  status: active
+description: User management agent for retrieving user information
+
+actions:
+  - id: get_user_details
+    connector: mongo
+    description: Retrieve a user by ID
+    params:
+      collection: users
+      find:
+        user_id: "{{user_id}}"

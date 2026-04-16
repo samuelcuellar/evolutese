@@ -1,0 +1,32 @@
+{
+    "data": [
+        {
+            "check": {
+                "collection": "users",
+                "find": {}
+            },
+            "connector": "mongo",
+            "params": {
+                "collection": "users",
+                "insert": {
+                    "user_id": "user-123",
+                    "name": "John Doe",
+                    "email": "john@example.com",
+                    "verified": true
+                }
+            }
+        },
+        {
+            "connector": "mongo",
+            "params": {
+                "collection": "users",
+                "insert": {
+                    "user_id": "user-456",
+                    "name": "Jane Smith",
+                    "email": "jane@example.com",
+                    "verified": true
+                }
+            }
+        }
+    ]
+}

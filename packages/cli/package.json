@@ -1,0 +1,48 @@
+{
+  "name": "@evolutese/cli",
+  "version": "0.2.0",
+  "description": "EvoluteSe CLI \u2014 runtime lifecycle tooling for developers",
+  "type": "module",
+  "author": "EvoluteSe Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evolutese/evolutese-mr.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md"
+  ],
+  "bin": {
+    "evolutese": "./dist/index.js"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "dev": "tsc -p . --watch",
+    "lint": "eslint src --ext .ts --max-warnings 50",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@evolutese/agent-catalog": "^0.2.0",
+    "@evolutese/runtime": "^0.2.0",
+    "@evolutese/sdk": "^0.2.0",
+    "@inquirer/prompts": "^8.4.1",
+    "chalk": "^4.1.2",
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5",
+    "ora": "^5.4.1",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.4.2",
+    "typescript": "^5.2.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

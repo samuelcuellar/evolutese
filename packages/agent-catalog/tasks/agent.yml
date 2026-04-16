@@ -1,0 +1,14 @@
+id: tasks
+name: Task Agent
+description: Manages personal or work tasks
+connectors:
+  - db
+  - llm
+intents:
+  - include: intents/create_task.yml
+  - include: intents/list_tasks.yml
+  - include: intents/complete_task.yml
+actions:
+  - include: actions/normalize_payload.yml
+  - include: actions/save_task.yml
+  - include: actions/update_task.yml

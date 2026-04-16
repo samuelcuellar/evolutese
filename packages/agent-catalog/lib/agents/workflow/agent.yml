@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=https://evolutese.com/schemas/agent.schema.json
+id: workflow
+name: Workflow Agent
+version: "1.0.0"
+metadata:
+  ownerType: system
+  visibility: public
+  status: active
+description: Automates reporting and integrates siloed data into the tools you use the most.
+
+actions:
+  - id: dispatch_webhook
+    connector: api
+    description: Generic action to fire outbound webhooks
+    params:
+      method: POST
+      url: "{{url}}"
+
+intents:
+  - name: send_sales_summary
+    type: workflow
+    description: Sends a daily sales summary via WhatsApp to partners and via Email to accounting.
+    input_schema:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Natural language request to run the reporting broadcast
+    preferred_view: text
+    steps:
+      - id: query_sales
+        action: db
+        description: Aggregate today's sales from the database
+        params:
+          collection: invoices
+          filter_template: "{}"
+
+      - id: summarize_metrics
+        action: llm
+        description: Prepare the summary text for broadcasting
+        params:
+          prompt: "Format a short engaging summary of these invoices for a WhatsApp message: {{query_sales}}"
+
+      - id: notify_partners_whatsapp
+        action: whatsapp
+        description: Dispatch the summary via WhatsApp to the partners group
+        params:
+          to: "+1234567890"
+          message: "*Daily Sales Report:* \n{{summarize_metrics}}"
+
+      - id: notify_accounting_email
+        action: mail
+        description: Email the raw data snapshot to accounting
+        params:
+          to: "accounting@evolutese.com"
+          subject: "[Daily Report] Sales Snapshot"
+          body: "Please find the daily sales snapshot attached: {{query_sales}}"
+
+  - name: sync_to_airtable
+    type: workflow
+    description: Syncs new agent records to an external Airtable base.
+    input_schema:
+      type: object
+      properties:
+        text:
+          type: string
+    steps:
+      - id: fetch_new_records
+        action: db
+        description: Get recently updated customers from the CRM
+        params:
+          collection: customers
+          limit: 10
+          filter_template: "{}"
+
+      - id: push_to_airtable
+        action: airtable
+        description: Sync the delta to the external Airtable Base
+        params:
+          base_id: "appXyz123"
+          table_name: "Customers"
+          records: "{{fetch_new_records}}"
+
+  - name: welcome_new_customer
+    type: workflow
+    description: Sends a welcome email and Slack invite when a customer completes a payment.
+    input_schema:
+      type: object
+      properties:
+        text:
+          type: string
+    steps:
+      - id: identify_payment
+        action: llm
+        description: Extract the customer and payment context from the message
+        params:
+          prompt: "Extract customer name and email from this payment confirmation: {{text}}"
+
+      - id: send_welcome_email
+        action: mail
+        description: Send a branded welcome email to the new customer
+        params:
+          to: "{{identify_payment.email}}"
+          subject: "Welcome to our Platform!"
+          body: "Hello {{identify_payment.name}}, thank you for your payment."
+
+      - id: send_slack_invite
+        action: slack
+        description: Invite the customer to the VIP Slack channel
+        params:
+          channel: "#vip-customers"
+          message: "A new customer {{identify_payment.name}} just joined! Sending invite to {{identify_payment.email}}..."

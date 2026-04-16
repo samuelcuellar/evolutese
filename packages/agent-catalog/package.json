@@ -1,0 +1,46 @@
+{
+  "name": "@evolutese/agent-catalog",
+  "version": "0.2.0",
+  "description": "EvoluteSe Agent Catalog - Registry and declarative agent loader",
+  "author": "EvoluteSe Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evolutese/evolutese-mr.git",
+    "directory": "packages/agent-catalog"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/**/*",
+    "registry.json",
+    "tasks/**/*",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "clean": "rm -rf dist",
+    "lint": "eslint src --ext .ts --max-warnings 100",
+    "validate": "ts-node scripts/validate-agent.ts"
+  },
+  "dependencies": {
+    "@evolutese/runtime": "^0.2.0",
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.4.2",
+    "typescript": "^5.2.0"
+  }
+}

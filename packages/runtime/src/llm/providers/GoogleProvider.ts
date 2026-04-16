@@ -1,0 +1,131 @@
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { logger } from "../../shared/index";
+import { LLMProvider, LLMRequest, LLMResponse } from "../types";
+
+export class GoogleProvider implements LLMProvider {
+    public name = "google";
+    private genAI: GoogleGenerativeAI | null = null;
+    private defaultModel = "gemini-1.5-flash";
+
+    configure(config: Record<string, any>): void {
+        if (config.apiKey) {
+            this.genAI = new GoogleGenerativeAI(config.apiKey);
+        }
+        if (config.model) {
+            this.defaultModel = config.model;
+        }
+    }
+
+    constructor(apiKey?: string, model?: string) {
+        if (apiKey) this.configure({ apiKey, model });
+    }
+
+    async generate(request: LLMRequest): Promise<LLMResponse> {
+        if (!this.genAI) {
+            throw new Error("GoogleProvider is not configured. Missing API Key.");
+        }
+
+        const { prompt, systemPrompt, temperature, maxTokens, model, history, tools } = request;
+        const finalModel = model || this.defaultModel;
+
+        const geminiTools = tools && tools.length > 0 ? [{
+            functionDeclarations: tools.map(t => ({
+                name: t.function.name,
+                description: t.function.description || "",
+                parameters: {
+                    type: "OBJECT",
+                    properties: t.function.parameters?.properties || {},
+                    required: t.function.parameters?.required || []
+                }
+            }))
+        }] : undefined;
+
+        try {
+            const genModel = this.genAI.getGenerativeModel({
+                model: finalModel,
+                systemInstruction: systemPrompt,
+                tools: geminiTools as any
+            });
+
+            // Map history format handling tool calls
+            const mappedHistory: any[] = [];
+            if (history) {
+                for (const h of history) {
+                    if (h.role === 'system' || h.role === 'user') {
+                        mappedHistory.push({ role: 'user', parts: [{ text: h.content || " " }] });
+                    } else if (h.role === 'assistant') {
+                        const parts: any[] = [];
+                        if (h.content) parts.push({ text: h.content });
+                        if (h.tool_calls) {
+                            for (const tc of h.tool_calls) {
+                                let args = {};
+                                try { args = JSON.parse(tc.function.arguments); } catch (_e) { /* ignore parse errors */ }
+                                parts.push({
+                                    functionCall: {
+                                        name: tc.function.name,
+                                        args
+                                    }
+                                });
+                            }
+                        }
+                        if (parts.length > 0) {
+                            mappedHistory.push({ role: 'model', parts });
+                        }
+                    } else if (h.role === 'tool') {
+                        mappedHistory.push({
+                            role: 'function',
+                            parts: [{
+                                functionResponse: {
+                                    name: h.name,
+                                    response: { result: h.content }
+                                }
+                            }]
+                        });
+                    }
+                }
+            }
+
+            if (prompt) {
+                mappedHistory.push({ role: 'user', parts: [{ text: prompt }] });
+            }
+
+            const result = await genModel.generateContent({
+                contents: mappedHistory,
+                generationConfig: {
+                    temperature: temperature ?? 0.7,
+                    maxOutputTokens: maxTokens,
+                }
+            });
+
+            const response = await result.response;
+
+            let content = null;
+            try { content = response.text() || null; } catch (_e) { /* ignore if text() throws */ }
+
+            const functionCalls = response.functionCalls();
+            const tool_calls = functionCalls && functionCalls.length > 0 ? functionCalls.map(fc => ({
+                id: `call_${Math.random().toString(36).substring(7)}`,
+                type: "function",
+                function: {
+                    name: fc.name,
+                    arguments: JSON.stringify(fc.args)
+                }
+            })) : undefined;
+
+            return {
+                content,
+                tool_calls: tool_calls as any,
+                originalResponse: response,
+                usage: response.usageMetadata ? {
+                    totalTokens: response.usageMetadata.totalTokenCount,
+                    promptTokens: response.usageMetadata.promptTokenCount,
+                    completionTokens: response.usageMetadata.candidatesTokenCount,
+                } : undefined
+            };
+
+        } catch (error) {
+            logger.error("[GoogleProvider] Generation failed", { error });
+            throw error;
+        }
+    }
+}

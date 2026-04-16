@@ -1,0 +1,54 @@
+{
+  "name": "@evolutese/sdk",
+  "version": "0.2.0",
+  "description": "EvoluteSe Node.js SDK for seamless backend backend and agent runtime integration",
+  "author": "EvoluteSe Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evolutese/evolutese-mr.git",
+    "directory": "packages/sdk"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md"
+  ],
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.mjs",
+      "require": "./dist/config.js"
+    },
+    "./catalogs": {
+      "types": "./dist/catalogs.d.ts",
+      "import": "./dist/catalogs.mjs",
+      "require": "./dist/catalogs.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@evolutese/agent-catalog": "^0.2.0",
+    "@evolutese/runtime": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.4.2",
+    "typescript": "^5.2.0"
+  }
+}

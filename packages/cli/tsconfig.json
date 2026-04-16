@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "composite": true,
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "skipLibCheck": true,
+    "noEmitOnError": false,
+    "tsBuildInfoFile": "tsconfig.tsbuildinfo",
+    "paths": {
+      "@evolutese/runtime": ["../runtime/dist/index.d.ts"],
+      "@evolutese/sdk": ["../sdk/dist/index.d.ts"],
+      "@evolutese/agent-catalog": ["../agent-catalog/dist/index.d.ts"],
+      "@evolutese/runtime": ["../runtime/dist/index.d.ts"],
+      "@evolutese/runtime/*": ["../runtime/dist/*"],
+      "@evolutese/agent-catalog/*": ["../agent-catalog/dist/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}
+
+

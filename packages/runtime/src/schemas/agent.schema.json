@@ -1,0 +1,356 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://evolutese.com/schemas/agent.schema.json",
+  "title": "Evolutese Agent Definition",
+  "description": "Schema for agent.yml definition files. Add '# yaml-language-server: $schema=https://evolutese.com/schemas/agent.schema.json' at the top of your YAML for IDE autocomplete.",
+  "type": "object",
+  "required": ["id", "name", "version", "description"],
+  "additionalProperties": false,
+  "properties": {
+
+    "id": {
+      "type": "string",
+      "description": "Unique agent identifier. Used to reference this agent from other agents (e.g. action: my_agent.my_action).",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "examples": ["invoice", "customers", "reconciliation"]
+    },
+
+    "name": {
+      "type": "string",
+      "description": "Human-readable display name shown in the UI.",
+      "examples": ["Invoice Agent", "Customer Management"]
+    },
+
+    "version": {
+      "type": "string",
+      "description": "Semantic version of this agent definition.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "examples": ["1.0.0", "2.1.0"]
+    },
+
+    "description": {
+      "type": "string",
+      "description": "What this agent does. Used by the orchestrator to match natural language requests."
+    },
+
+    "connectors": {
+      "type": "array",
+      "description": "List of connector names this agent requires. Informational — used for dependency checks.",
+      "items": { "type": "string" },
+      "examples": [["mongo", "mail", "llm"]]
+    },
+
+    "metadata": {
+      "type": "object",
+      "description": "Ownership and visibility metadata for multi-tenant deployments.",
+      "required": ["ownerType", "visibility", "status"],
+      "additionalProperties": true,
+      "properties": {
+        "ownerType": {
+          "type": "string",
+          "enum": ["system", "user", "tenant"],
+          "description": "Who owns this agent."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "ID of the owner when ownerType is 'user' or 'tenant'."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private", "tenant"],
+          "description": "Who can discover and invoke this agent."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "draft", "archived"],
+          "description": "Lifecycle status."
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional labels for filtering and grouping."
+        }
+      }
+    },
+
+    "actions": {
+      "type": "array",
+      "description": "Atomic operations this agent exposes. Each action maps directly to a single connector call.",
+      "items": { "$ref": "#/definitions/Action" }
+    },
+
+    "intents": {
+      "type": "array",
+      "description": "Higher-level capabilities that the orchestrator can discover and invoke from natural language.",
+      "items": { "$ref": "#/definitions/Intent" }
+    },
+
+    "flows": {
+      "type": "object",
+      "description": "Named reusable flows. Can be referenced by multiple intents using 'flow: flow_name'. Useful for parametrizable multi-step logic shared across intents.",
+      "additionalProperties": { "$ref": "#/definitions/Flow" }
+    }
+  },
+
+  "definitions": {
+
+    "Action": {
+      "type": "object",
+      "description": "A single connector call. Referenced from flow steps using 'action: action_id'.",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier within this agent. Referenced in flow steps as 'action: id'.",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "description": {
+          "type": "string",
+          "description": "What this action does. Shown to the orchestrator as a tool description."
+        },
+        "connector": {
+          "type": "string",
+          "description": "Connector to use (e.g. mongo, mail, llm, api, db)."
+        },
+        "params": {
+          "type": "object",
+          "description": "Static parameters passed to the connector. Supports {{template}} interpolation.",
+          "additionalProperties": true
+        },
+        "required_context": {
+          "type": "array",
+          "description": "Field names that must be present in the execution context.",
+          "items": { "type": "string" }
+        },
+        "agent": {
+          "type": "string",
+          "description": "For cross-agent calls: target agent id. Must be used together with 'action'."
+        },
+        "action": {
+          "type": "string",
+          "description": "For cross-agent calls: target action id on the remote agent."
+        }
+      }
+    },
+
+    "Intent": {
+      "type": "object",
+      "description": "A capability that can be discovered by the orchestrator. Either an LLM-reasoned intent or a deterministic workflow.",
+      "required": ["name", "type"],
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Unique intent name within this agent.",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["llm", "workflow"],
+          "description": "'llm' — the LLM interprets input and produces structured output. 'workflow' — deterministic step-by-step execution."
+        },
+        "description": {
+          "type": "string",
+          "description": "Explains what this intent does. Used by the orchestrator for intent matching."
+        },
+        "preferred_view": {
+          "type": "string",
+          "enum": ["document", "table", "form", "text", "chart"],
+          "description": "Hint to the UI for how to render the result."
+        },
+        "input_schema": {
+          "$ref": "#/definitions/JSONSchema",
+          "description": "JSON Schema describing the expected input parameters."
+        },
+        "output_schema": {
+          "$ref": "#/definitions/JSONSchema",
+          "description": "JSON Schema describing the output shape. Used for LLM structured output and UI rendering."
+        },
+        "validation": {
+          "type": "array",
+          "description": "Field-level validation rules applied before execution.",
+          "items": { "$ref": "#/definitions/ValidationRule" }
+        }
+      },
+      "if": { "properties": { "type": { "const": "llm" } } },
+      "then": { "$ref": "#/definitions/LLMIntentFields" },
+      "else": { "$ref": "#/definitions/WorkflowIntentFields" }
+    },
+
+    "LLMIntentFields": {
+      "description": "Extra fields for type=llm intents.",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "Prompt template sent to the LLM. Supports {{field}} interpolation from input."
+        },
+        "model": {
+          "type": "string",
+          "description": "Override the default LLM model for this intent."
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Sampling temperature. Lower = more deterministic."
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum tokens in the LLM response."
+        },
+        "next_action": {
+          "type": "string",
+          "description": "Action or intent to invoke automatically after the LLM responds. Format: 'action_id' or 'agent.action_id'."
+        }
+      }
+    },
+
+    "WorkflowIntentFields": {
+      "description": "Extra fields for type=workflow intents. Must define either 'steps' (inline) or 'flow' (reference).",
+      "oneOf": [
+        {
+          "required": ["steps"],
+          "properties": {
+            "steps": {
+              "type": "array",
+              "description": "Inline flow steps. Use this when the flow is specific to this intent.",
+              "minItems": 1,
+              "items": { "$ref": "#/definitions/FlowStep" }
+            }
+          }
+        },
+        {
+          "required": ["flow"],
+          "properties": {
+            "flow": {
+              "type": "string",
+              "description": "Name of a reusable flow defined in the top-level 'flows:' section."
+            }
+          }
+        }
+      ]
+    },
+
+    "Flow": {
+      "type": "object",
+      "description": "A named, reusable sequence of steps. Referenced by intents via 'flow: name'.",
+      "required": ["steps"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "What this flow does."
+        },
+        "steps": {
+          "type": "array",
+          "description": "Ordered list of steps. Executed sequentially unless 'next' redirects flow.",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/FlowStep" }
+        }
+      }
+    },
+
+    "FlowStep": {
+      "type": "object",
+      "description": "A single step within a flow.",
+      "required": ["id", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique step identifier within this flow. Output is accessible in subsequent steps as {{id.field}}.",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "action": {
+          "type": "string",
+          "description": "What to execute. Resolution order: (1) 'agent.action' → cross-agent call; (2) 'llm' or 'llm.verb' → LLM connector; (3) local action id → action defined in this agent's 'actions:'; (4) connector name → direct connector call.",
+          "examples": [
+            "mongo",
+            "llm",
+            "llm.extract",
+            "customers.search_customer_by_name",
+            "normalize_payload",
+            "noop"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable explanation of what this step does."
+        },
+        "params": {
+          "type": "object",
+          "description": "Parameters passed to the action. Supports {{template}} interpolation. Reference previous step outputs as {{step_id.field}}.",
+          "additionalProperties": true
+        },
+        "condition": {
+          "type": "string",
+          "description": "Expression that must evaluate to true for this step to run. Skipped (not failed) if false. Example: \"{{lookup_customer.found}} === true\""
+        },
+        "next": {
+          "type": "string",
+          "description": "Explicit next step id. Overrides sequential order. Useful for branching."
+        },
+        "continue_on_error": {
+          "type": "boolean",
+          "description": "If true, flow continues even if this step fails. Error is stored in {{step_id.error}}.",
+          "default": false
+        }
+      }
+    },
+
+    "ValidationRule": {
+      "type": "object",
+      "description": "A field-level validation rule applied before workflow execution.",
+      "required": ["field", "rule"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "Input field name to validate."
+        },
+        "rule": {
+          "type": "string",
+          "enum": ["required", "min_length", "max_length", "gte_today", "lte_today", "regex", "enum"],
+          "description": "Validation rule to apply."
+        },
+        "value": {
+          "description": "Parameter for rules that need it (e.g. min_length: 10, regex: '^[A-Z]')."
+        },
+        "message": {
+          "type": "string",
+          "description": "Error message shown when validation fails."
+        }
+      }
+    },
+
+    "JSONSchema": {
+      "type": "object",
+      "description": "A JSON Schema object describing a data shape.",
+      "additionalProperties": true,
+      "properties": {
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "properties": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/JSONSchema" }
+        },
+        "required": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "items": { "$ref": "#/definitions/JSONSchema" },
+        "enum": { "type": "array" },
+        "format": { "type": "string" },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" },
+        "minLength": { "type": "integer" },
+        "maxLength": { "type": "integer" },
+        "pattern": { "type": "string" },
+        "default": {},
+        "additionalProperties": {}
+      }
+    }
+  }
+}

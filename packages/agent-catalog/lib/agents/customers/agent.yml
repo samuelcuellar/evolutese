@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://evolutese.com/schemas/agent.schema.json
+id: customers
+name: Customer Management
+version: "1.0.0"
+metadata:
+  ownerType: system
+  visibility: public
+  status: active
+description: CRM agent for managing and retrieving customer data
+
+actions:
+  - id: get_customer_details
+    connector: mongo
+    description: Retrieve a customer by ID
+    params:
+      collection: customers
+      find:
+        customer_id: "{{customer_id}}"
+
+  - id: search_customer_by_name
+    connector: mongo
+    description: Search for a customer by name (returns first match)
+    params:
+      collection: customers
+      find:
+        name: "{{name}}"
+      limit: 1
+
+intents:
+  - name: list_customers
+    type: workflow
+    preferred_view: table
+    description: Retrieves all customers
+    steps:
+      - id: fetch
+        action: db
+        description: Query all customers from the database
+        params:
+          collection: customers
+          filter_template: "{}"

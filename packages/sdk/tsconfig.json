@@ -1,0 +1,35 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true,
+    "moduleResolution": "Node",
+    "skipLibCheck": true,
+    "noEmitOnError": false,
+    "incremental": false,
+    "paths": {
+      "@evolutese/runtime": [
+        "../runtime/dist"
+      ],
+      "@evolutese/runtime/*": [
+        "../runtime/dist/*"
+      ],
+      "@evolutese/runtime": [
+        "../runtime/dist"
+      ],
+      "@evolutese/runtime/*": [
+        "../runtime/dist/*"
+      ],
+      "@evolutese/agent-catalog": [
+        "../agent-catalog/dist"
+      ],
+      "@evolutese/agent-catalog/*": [
+        "../agent-catalog/dist/*"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*"
+  ]
+}

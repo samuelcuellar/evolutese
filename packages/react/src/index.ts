@@ -1,0 +1,7 @@
+export const VERSION = "0.1.0";
+export { default as CommandPanel } from './components/CommandPanel';
+export { AgentBar } from './components/AgentBar';
+export { default as DynamicViewSlot } from './components/DynamicViewSlot';
+export * from './providers/EvoluteseProvider';
+export * from './hooks/useEvoluteseAction';
+export * from './hooks/useAgent';

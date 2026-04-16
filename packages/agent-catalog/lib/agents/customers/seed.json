@@ -1,0 +1,56 @@
+{
+    "data": [
+        {
+            "check": {
+                "collection": "customers",
+                "find": {}
+            },
+            "connector": "mongo",
+            "params": {
+                "collection": "customers",
+                "insert": {
+                    "customer_id": "0001",
+                    "name": "John",
+                    "email": "john@example.com",
+                    "verified": true
+                }
+            }
+        },
+        {
+            "connector": "mongo",
+            "params": {
+                "collection": "customers",
+                "insert": {
+                    "customer_id": "CUST-002",
+                    "name": "Acme Corp",
+                    "email": "billing@acmecorp.com",
+                    "verified": true
+                }
+            }
+        },
+        {
+            "connector": "mongo",
+            "params": {
+                "collection": "customers",
+                "insert": {
+                    "customer_id": "CUST-003",
+                    "name": "Maria Garcia",
+                    "email": "maria.garcia@example.com",
+                    "verified": true
+                }
+            }
+        },
+        {
+            "connector": "mongo",
+            "params": {
+                "collection": "customers",
+                "insert": {
+                    "customer_id": "CUST-004",
+                    "name": "Peter Smith",
+                    "email": "peter.smith@example.com",
+                    "verified": true
+                }
+            }
+        }
+    ]
+}
