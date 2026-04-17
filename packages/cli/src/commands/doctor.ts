@@ -3,7 +3,7 @@ import fs from "fs";
 import { Command } from "commander";
 import { AgentValidator, loadYamlFile } from "@evolutese/agent-catalog";
 import { bootstrapRuntime } from "@evolutese/runtime";
-import { loadEnv, resolveApiKey, providerKeyVar } from "../utils/loader.js";
+import { loadEnv, resolveApiKey } from "../utils/loader.js";
 import {
   OutputFormat,
   print,
