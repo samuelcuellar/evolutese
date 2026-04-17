@@ -1,11 +1,9 @@
 # @evolutese/sdk
 
-## 0.1.1
+## 0.2.0
 
-### Patch Changes
+### Minor Changes
 
-- f0b8296: Fix repository URL to point to the evolutese org repo
-- Updated dependencies [f0b8296]
-  - @evolutese/agent-catalog@0.1.1
-  - @evolutese/runtime@0.1.1
-  - @evolutese/shared@0.1.1
+- Initial open-core release. Express and Next.js integration layer.
+  - @evolutese/runtime@0.2.0
+  - @evolutese/agent-catalog@0.2.0

@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from 'react';
 import { useEvolutese } from '../providers/EvoluteseProvider';
-import { consumeEvoluteseStream } from '@evolutese/runtime';
+import { consumeEvoluteseStream } from '@evolutese/runtime/client';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -147,7 +147,7 @@ export function useAgent<TData = unknown>(
         const result = await consumeEvoluteseStream<TData>({
           endpoint: resolvedEndpoint,
           body,
-          onEvent: (raw) => {
+          onEvent: (raw: any) => {
             const ev = raw as AgentEvent;
 
             // Update streaming status on first token-level event.

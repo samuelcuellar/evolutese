@@ -2,15 +2,32 @@ import { LLMProvider } from "./types";
 import { OpenAIProvider } from "./providers/OpenAIProvider";
 import { AnthropicProvider } from "./providers/AnthropicProvider";
 import { GoogleProvider } from "./providers/GoogleProvider";
+import { OllamaProvider } from "./providers/OllamaProvider";
+import { OpenRouterProvider } from "./providers/OpenRouterProvider";
+
+export type ProviderConstructor = new () => LLMProvider;
 
 export class LLMService {
     private providers = new Map<string, LLMProvider>();
+    private providerClasses = new Map<string, ProviderConstructor>();
     private defaultProviderName = "openai";
 
     constructor() {
-        this.registerProvider(new OpenAIProvider());
-        this.registerProvider(new AnthropicProvider());
-        this.registerProvider(new GoogleProvider());
+        this.registerProviderClass(OpenAIProvider);
+        this.registerProviderClass(AnthropicProvider);
+        this.registerProviderClass(GoogleProvider);
+        this.registerProviderClass(OllamaProvider);
+        this.registerProviderClass(OpenRouterProvider);
+    }
+
+    /** 
+     * Registers a Provider class. It automatically initializes the default instance 
+     * and keeps the class reference for BYOK dynamic instantiations.
+     */
+    registerProviderClass(ClassRef: ProviderConstructor) {
+        const instance = new ClassRef();
+        this.providerClasses.set(instance.name, ClassRef);
+        this.providers.set(instance.name, instance);
     }
 
     registerProvider(provider: LLMProvider) {
@@ -31,17 +48,18 @@ export class LLMService {
         provider.configure(config);
     }
 
-    static createFromConfig(providerName: string, config: { apiKey: string, model?: string }): LLMProvider {
-        switch (providerName) {
-            case 'openai':
-                return new OpenAIProvider(config.apiKey, config.model);
-            case 'anthropic':
-                return new AnthropicProvider(config.apiKey, config.model);
-            case 'google':
-                return new GoogleProvider(config.apiKey, config.model);
-            default:
-                throw new Error(`Unsupported LLM provider: ${providerName}`);
+    createFromConfig(providerName: string, config: { apiKey?: string, model?: string, baseURL?: string }): LLMProvider {
+        const ClassRef = this.providerClasses.get(providerName);
+        if (ClassRef) {
+            const instance = new ClassRef();
+            instance.configure(config);
+            return instance;
         }
+        throw new Error(`Unsupported LLM provider: ${providerName}`);
+    }
+
+    static createFromConfig(providerName: string, config: { apiKey?: string, model?: string, baseURL?: string }): LLMProvider {
+        return llmService.createFromConfig(providerName, config);
     }
 }
 

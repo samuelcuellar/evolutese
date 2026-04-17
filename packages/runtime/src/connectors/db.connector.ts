@@ -59,28 +59,26 @@ export class DatabaseConnector implements Connector<DatabaseActionParams> {
         if (!params.filter && !params.data && !(params as any).update) {
           throw new Error("Update operation requires filter and update data");
         }
-        // Support 'update' alias for 'data' (Mongo style uses 'update' for the modificator)
+        // Support 'update' alias for 'data' (Mongo-style uses 'update' for the modifier)
         const updateData = params.data || (params as any).update;
-        // Hack: generic data connector expects literal object, Mongo $set syntax might fail if not handled by provider.
-        // For In-Memory, we assume simple object or we strip $set?
-        // Let's assume the provider handles it or we pass it through.
-        // InMemory provider does Object.assign.
-        // If updateData is { $set: { status: 'completed' } }, Object.assign will add keys '$set'... bad.
-        // We should flatten $set if present for basic providers.
+        // Normalize MongoDB $set syntax to a plain object so generic providers
+        // (e.g. InMemoryDataConnector, which uses Object.assign) receive only the
+        // fields to merge, not the operator key itself.
         let finalData = updateData;
-        if (finalData && finalData.$set) {
-          finalData = { ...finalData, ...finalData.$set };
-          delete finalData.$set;
+        if (finalData?.$set) {
+          const { $set, ...rest } = finalData;
+          finalData = { ...rest, ...$set };
         }
 
         return provider.update(table, params.filter || {}, finalData);
       }
       case "delete": {
-        if (!params.filter) {
-          // allow delete all? maybe dangerous.
-          // throw new Error("Delete operation requires filter");
+        if (!params.filter || Object.keys(params.filter).length === 0) {
+          throw new Error(
+            "Delete operation requires a non-empty filter. Pass { filter: {} } explicitly if you intend to delete all records."
+          );
         }
-        return provider.delete(table, params.filter || {});
+        return provider.delete(table, params.filter);
       }
       default:
         throw new Error(`Unsupported data operation '${operation}'`);

@@ -201,9 +201,6 @@ export function registerInitCommand(program: Command): void {
 
           const envPath = path.join(appDir, "backend", ".env");
           const envLines = [
-            `EVOLUTESE_PROVIDER=${providerId}`,
-            `EVOLUTESE_MODEL=${modelId}`,
-            apiKey ? `${keyVar}=${apiKey}` : `# ${keyVar}=your-key-here`,
             `LLM_PROVIDER=${providerId}`,
             `LLM_MODEL=${modelId}`,
             apiKey ? `LLM_API_KEY=${apiKey}` : `# LLM_API_KEY=your-key-here`,
@@ -311,9 +308,9 @@ export function registerInitCommand(program: Command): void {
         if (apiKey || modelId || providerId) {
           const envLocalPath = path.join(process.cwd(), ".env");
           const lines: string[] = [
-            `EVOLUTESE_PROVIDER=${providerId}`,
-            `EVOLUTESE_MODEL=${modelId}`,
-            apiKey ? `${keyVar}=${apiKey}` : `# ${keyVar}=your-key-here`,
+            `LLM_PROVIDER=${providerId}`,
+            `LLM_MODEL=${modelId}`,
+            apiKey ? `LLM_API_KEY=${apiKey}` : `# LLM_API_KEY=your-key-here`,
           ];
 
           let existing = fs.existsSync(envLocalPath)
