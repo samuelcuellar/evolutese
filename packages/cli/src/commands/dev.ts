@@ -17,9 +17,9 @@ export function registerDevCommand(program: Command): void {
   program
     .command("dev [intent]")
     .description(
-      "Run the EvoluteSe runtime locally.\n" +
-        "  Without arguments: opens an interactive REPL.\n" +
-        '  With <agent.intent>: runs once and exits (e.g. "billing.create_invoice").'
+      "Run the Evolutese runtime locally.\n" +
+      "  Without arguments: opens an interactive REPL.\n" +
+      '  With <agent.intent>: runs once and exits (e.g. "billing.create_invoice").'
     )
     .option("--agents-dir <dir>", "Path to agents directory (default: ./agents)")
     .option("--values <json>", "JSON values for the intent (one-shot mode)", "{}")
@@ -38,8 +38,8 @@ export function registerDevCommand(program: Command): void {
         await loadEnv();
 
         const agentsDir = resolveAgentsDir(opts.agentsDir);
-        const provider = process.env["EVOLUTESE_PROVIDER"];
-        const model = process.env["EVOLUTESE_MODEL"];
+        const provider = process.env["LLM_PROVIDER"];
+        const model = process.env["LLM_MODEL"];
         const apiKey = resolveApiKey(provider);
 
         const spinner = await createSpinner("Bootstrapping runtime...");
@@ -79,10 +79,10 @@ export function registerDevCommand(program: Command): void {
         printHeader("EvoluteSe Dev REPL");
         printInfo(
           'Type  ' +
-            chalk.cyan("<agent.intent> [json]") +
-            "  to run an intent,  " +
-            chalk.cyan(".exit") +
-            "  to quit."
+          chalk.cyan("<agent.intent> [json]") +
+          "  to run an intent,  " +
+          chalk.cyan(".exit") +
+          "  to quit."
         );
         console.log(chalk.dim('  Example: billing.create_invoice {"amount": 100}\n'));
 

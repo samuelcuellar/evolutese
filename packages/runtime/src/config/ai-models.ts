@@ -18,6 +18,8 @@ export const SUPPORTED_PROVIDERS: AIProvider[] = [
     { id: 'xai', name: 'xAI (Grok)' },
     { id: 'deepseek', name: 'DeepSeek' },
     { id: 'mistral', name: 'Mistral' },
+    { id: 'ollama', name: 'Ollama (local)' },
+    { id: 'openrouter', name: 'OpenRouter' },
 ];
 
 export const RECOMMENDED_MODELS: AIModel[] = [
@@ -51,4 +53,12 @@ export const RECOMMENDED_MODELS: AIModel[] = [
     // Mistral
     { id: 'mistral-large-latest', providerId: 'mistral', name: 'Mistral Large 3', contextWindow: 128000, recommendedTask: 'EU-friendly — multilingual agents' },
     { id: 'codestral-latest', providerId: 'mistral', name: 'Codestral', contextWindow: 256000, recommendedTask: 'Code generation and completion' },
+
+    // Ollama (Local)
+    { id: 'gemma3', providerId: 'ollama', name: 'Gemma 3', contextWindow: 8192, recommendedTask: 'Local open weights — lightweight' },
+    { id: 'llama3.2', providerId: 'ollama', name: 'Llama 3.2', contextWindow: 8192, recommendedTask: 'Local fast inference' },
+
+    // OpenRouter
+    { id: 'google/gemma-3-27b-it:free', providerId: 'openrouter', name: 'Gemma 3 27B (Free)', contextWindow: 8192, recommendedTask: 'Free tier evaluation' },
+    { id: 'meta-llama/llama-3.1-8b-instruct:free', providerId: 'openrouter', name: 'Llama 3.1 8B (Free)', contextWindow: 8192, recommendedTask: 'Free tier evaluation' },
 ];

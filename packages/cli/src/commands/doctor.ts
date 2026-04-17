@@ -91,22 +91,15 @@ export function registerDoctorCommand(program: Command): void {
       }
 
       // ── Check 3: env vars ─────────────────────────────────────────────────
-      const provider = process.env["EVOLUTESE_PROVIDER"];
-      const model = process.env["EVOLUTESE_MODEL"];
+      const provider = process.env["LLM_PROVIDER"];
+      const model = process.env["LLM_MODEL"];
       const missing: string[] = [];
 
-      if (!provider) missing.push("EVOLUTESE_PROVIDER");
-      if (!model) missing.push("EVOLUTESE_MODEL");
+      if (!provider) missing.push("LLM_PROVIDER");
+      if (!model) missing.push("LLM_MODEL");
 
-      if (provider) {
-        const keyVar = providerKeyVar(provider);
-        if (!process.env[keyVar]) missing.push(keyVar);
-      } else {
-        // Check at least one provider key exists
-        const anyKey = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GOOGLE_API_KEY"].some(
-          (k) => !!process.env[k]
-        );
-        if (!anyKey) missing.push("OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_API_KEY");
+      if (!process.env["LLM_API_KEY"] && !process.env["OPENAI_API_KEY"] && !process.env["ANTHROPIC_API_KEY"]) {
+         missing.push("LLM_API_KEY");
       }
 
       if (missing.length > 0) {

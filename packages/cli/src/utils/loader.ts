@@ -25,8 +25,8 @@ export function resolveAgentsDir(agentsDirFlag?: string): string {
  * Call this after dotenv has already been loaded.
  */
 export async function createClient(agentsDir?: string): Promise<EvoluteseClient> {
-  const provider = process.env["EVOLUTESE_PROVIDER"];
-  const model = process.env["EVOLUTESE_MODEL"];
+  const provider = process.env["LLM_PROVIDER"];
+  const model = process.env["LLM_MODEL"];
   const apiKey = resolveApiKey(provider);
 
   const client = new EvoluteseClient({
@@ -50,6 +50,8 @@ export async function createClient(agentsDir?: string): Promise<EvoluteseClient>
 
 /** Resolve the API key for a given provider from env vars. */
 export function resolveApiKey(provider?: string): string | undefined {
+  if (process.env.LLM_API_KEY) return process.env.LLM_API_KEY;
+
   const keyMap: Record<string, string> = {
     openai: "OPENAI_API_KEY",
     anthropic: "ANTHROPIC_API_KEY",

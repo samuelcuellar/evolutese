@@ -1,0 +1,47 @@
+{
+  "name": "@evolutese/connectors",
+  "version": "0.1.0",
+  "description": "EvoluteSe out-of-the-box integrations and connectors",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "clean": "rm -rf dist",
+    "lint": "eslint src --ext .ts"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@evolutese/runtime": "*",
+    "@evolutese/shared": "*",
+    "nodemailer": "^6.9.0"
+  },
+  "peerDependenciesMeta": {
+    "nodemailer": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@evolutese/runtime": "*",
+    "@evolutese/shared": "*",
+    "@types/node": "^20.4.2",
+    "@types/nodemailer": "^6.4.0",
+    "nodemailer": "^6.9.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
