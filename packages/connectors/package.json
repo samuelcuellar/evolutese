@@ -1,0 +1,41 @@
+{
+  "name": "@evolutese/connectors",
+  "version": "0.2.0",
+  "description": "Evolutese built-in connectors — mail, and more",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "clean": "rm -rf dist",
+    "lint": "eslint src --ext .ts"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md"
+  ],
+  "dependencies": {
+    "nodemailer": "^6.9.0"
+  },
+  "peerDependencies": {
+    "@evolutese/runtime": "*"
+  },
+  "devDependencies": {
+    "@evolutese/runtime": "*",
+    "@types/node": "^20.4.2",
+    "@types/nodemailer": "^6.4.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

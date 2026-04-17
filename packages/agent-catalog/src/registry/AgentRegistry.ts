@@ -506,10 +506,15 @@ export class AgentRegistry {
     return this.definitions.get(agentId) || null;
   }
 
-  private registerAgent(agent: BaseAgent, definition: AgentDefinition) {
+  registerAgent(agent: BaseAgent, definition: AgentDefinition) {
     this.agents.set(agent.id, agent);
     this.definitions.set(agent.id, definition);
     this.configs.set(agent.id, this.createAgentConfig(definition));
+  }
+
+  static registerAgent(definition: AgentDefinition): void {
+    const agent = new BaseAgent(definition);
+    registry.registerAgent(agent, definition);
   }
 
   async listTenantAgents(tenantId: string): Promise<AgentSummary[]> {

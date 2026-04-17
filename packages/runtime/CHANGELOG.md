@@ -1,10 +1,7 @@
 # @evolutese/runtime
 
-## 0.1.1
+## 0.2.0
 
-### Patch Changes
+### Minor Changes
 
-- f0b8296: Fix repository URL to point to the evolutese org repo
-- Updated dependencies [f0b8296]
-  - @evolutese/llm@0.1.1
-  - @evolutese/shared@0.1.1
+- Initial open-core release. Core agent execution engine with LLM providers (OpenAI, Anthropic, Google), graph/workflow primitives, ephemeral E-Nodes, JIT injection, checkpointing, and sandboxed execution. Absorbs previously separate `@evolutese/shared` and `@evolutese/llm` packages.

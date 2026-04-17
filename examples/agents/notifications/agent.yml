@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://evolutese.com/schemas/agent.schema.json
+id: notifications
+name: Notification Agent
+version: "1.0.0"
+description: Sends transactional emails and activity digests
+
+connectors:
+  - mail
+  - llm
+  - db
+
+actions:
+  - id: compose_body
+    connector: llm
+    description: Write a personalized email body from structured data
+    params:
+      objective: Write a short, friendly email body for a transactional notification.
+      guidance: |
+        - Address the recipient by name.
+        - Mention the relevant event clearly (e.g. account created, report ready).
+        - Keep it to 2–3 sentences. Plain text, no HTML.
+      outputSchema:
+        type: object
+        required: [body]
+        properties:
+          body: { type: string }
+
+  - id: send_email
+    connector: mail
+    description: Send the composed email to the recipient
+
+  - id: log_notification
+    connector: db
+    description: Persist notification record for audit
+    params:
+      collection: notification_log
+      operation: insert_one
+
+intents:
+  - name: send_welcome_email
+    type: workflow
+    description: Sends a personalized welcome email to a new user.
+    input_schema:
+      type: object
+      required: [name, email]
+      properties:
+        name:  { type: string }
+        email: { type: string, format: email }
+    steps:
+      - id: compose
+        action: compose_body
+        description: Compose the welcome message
+        params:
+          input:
+            event: account_created
+            recipient_name: "{{name}}"
+
+      - id: send
+        action: send_email
+        description: Deliver the email
+        params:
+          to: "{{email}}"
+          subject: "Welcome to Evolutese, {{name}}!"
+          body: "{{compose.body}}"
+
+      - id: log
+        action: log_notification
+        description: Record the sent notification
+        params:
+          data:
+            type: welcome_email
+            recipient: "{{email}}"
+            status: sent
+
+  - name: send_digest
+    type: workflow
+    description: Generates and sends a weekly activity digest for a team.
+    input_schema:
+      type: object
+      required: [team_email]
+      properties:
+        team_email: { type: string, format: email }
+        team_name:  { type: string }
+    steps:
+      - id: fetch_activity
+        action: db
+        description: Pull recent activity records
+        params:
+          collection: activity_log
+          filter_template: "{}"
+
+      - id: compose
+        action: compose_body
+        description: Summarize activity into a digest
+        params:
+          objective: Summarize the weekly activity for the team digest email.
+          input:
+            team_name: "{{team_name}}"
+            activity:  "{{fetch_activity}}"
+
+      - id: send
+        action: send_email
+        description: Send the digest
+        params:
+          to: "{{team_email}}"
+          subject: "Weekly digest — {{team_name}}"
+          body: "{{compose.body}}"

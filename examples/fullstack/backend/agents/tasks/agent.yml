@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://evolutese.com/schemas/agent.schema.json
+id: tasks
+name: Tasks Agent
+version: "1.0.0"
+description: Manage tasks — create, list, and mark complete
+
+connectors:
+  - llm
+  - db
+
+actions:
+  - id: parse_task
+    connector: llm
+    description: Extract structured task data from a natural-language request
+    params:
+      objective: Extract a task title and optional description from the user request.
+      guidance: |
+        - Return a short, action-oriented title (max 8 words).
+        - Description is optional — add only if the user gave meaningful detail.
+        - Do not invent information not present in the request.
+      outputSchema:
+        type: object
+        required: [title]
+        properties:
+          title:       { type: string }
+          description: { type: string }
+
+  - id: save_task
+    connector: db
+    description: Persist a new task record
+    params:
+      collection: tasks
+      operation: insert_one
+
+  - id: fetch_tasks
+    connector: db
+    description: Retrieve all tasks
+    params:
+      collection: tasks
+      operation: find
+
+  - id: update_task
+    connector: db
+    description: Update a task record
+    params:
+      collection: tasks
+      operation: update_one
+
+intents:
+  - name: create
+    type: workflow
+    description: Create a new task from a natural-language description.
+    example_commands:
+      - "Create a task to update the landing page copy"
+      - "Add a task: fix the login bug"
+      - "New task — prepare Q3 report"
+    input_schema:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, description: "What needs to be done" }
+    steps:
+      - id: parse
+        action: parse_task
+        description: Parse the request into a structured task
+        params:
+          input:
+            text: "{{text}}"
+
+      - id: save
+        action: save_task
+        description: Save the task to the database
+        params:
+          data:
+            title:       "{{parse.title}}"
+            description: "{{parse.description}}"
+            status:      pending
+            created_at:  "{{$now}}"
+
+  - name: list
+    type: workflow
+    description: List all tasks.
+    example_commands:
+      - "Show all tasks"
+      - "List my tasks"
+      - "What tasks do I have?"
+    input_schema:
+      type: object
+      properties:
+        status: { type: string, description: "Filter by status (pending, done)" }
+    steps:
+      - id: results
+        action: fetch_tasks
+        params:
+          filter: {}
+
+  - name: complete
+    type: workflow
+    description: Mark a task as complete.
+    example_commands:
+      - "Mark the first task as done"
+      - "Complete task landing page copy"
+    input_schema:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, description: "Title of the task to mark complete" }
+    steps:
+      - id: done
+        action: update_task
+        params:
+          filter: { title: "{{title}}" }
+          data: { status: done }

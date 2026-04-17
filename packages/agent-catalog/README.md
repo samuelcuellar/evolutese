@@ -1,6 +1,6 @@
 # @evolutese/agent-catalog
 
-Agent registry and declarative loader for the Evolutese platform. Discovers and loads agent definitions from the file system or custom storage backends.
+Agent registry and declarative YAML loader for the Evolutese platform.
 
 ## Installation
 
@@ -11,43 +11,80 @@ npm install @evolutese/agent-catalog
 ## Usage
 
 ```typescript
-import { AgentCatalog } from '@evolutese/agent-catalog';
+import { AgentRegistry } from '@evolutese/agent-catalog';
+import { setAgentResolver, bootstrapRuntime, type AgentResolver } from '@evolutese/runtime';
 
-const catalog = new AgentCatalog({
-  agentsDir: './agents'
-});
+// Point to your agents directory
+AgentRegistry.configure({ agentsDir: './agents' });
+await AgentRegistry.loadFromRegistry();
 
-// Load all agents from the directory
-await catalog.load();
-
-// Get a specific agent by ID
-const agent = catalog.get('my-agent');
-
-// List all registered agents
-const agents = catalog.list();
+// Wire into the runtime
+setAgentResolver(AgentRegistry as unknown as AgentResolver);
+await bootstrapRuntime({ connectors: { /* ... */ } });
 ```
 
-## Agent definition (YAML/JSON)
+## Programmatic registration (no YAML)
+
+```typescript
+import { AgentRegistry } from '@evolutese/agent-catalog';
+import type { AgentDefinition } from '@evolutese/runtime';
+
+const definition: AgentDefinition = {
+  id: 'greeter',
+  name: 'Greeter',
+  version: '1.0.0',
+  actions: [{ id: 'send', connector: 'mail', params: { to: '{{email}}', subject: 'Hi!', body: '{{body}}' } }],
+  intents: [{ name: 'greet', type: 'workflow', steps: [{ id: 's1', action: 'send' }] }],
+};
+
+AgentRegistry.registerAgent(definition); // static convenience wrapper
+```
+
+## Agent YAML format
 
 ```yaml
 id: my-agent
 name: My Agent
+version: "1.0.0"
+description: What this agent does
+connectors: [llm, mail, db]
+
+actions:
+  - id: compose
+    connector: llm
+    params:
+      objective: Write a short email body.
+
 intents:
-  - id: greet
-    type: llm
-    prompt: 'Say hello to {{input.name}}'
+  - name: send_email
+    type: workflow
+    input_schema:
+      type: object
+      required: [email, name]
+      properties:
+        email: { type: string }
+        name:  { type: string }
+    steps:
+      - id: s1
+        action: compose
+        params: { input: { name: "{{name}}" } }
 ```
 
 ## Custom storage
 
-Implement the `AgentStorage` interface to load agents from a database, remote API, or any other source:
+Implement `AgentStorage` to load agents from a database or remote API:
 
 ```typescript
 import { AgentStorage } from '@evolutese/agent-catalog';
+import type { AgentDefinition } from '@evolutese/runtime';
 
-class MyStorage implements AgentStorage {
-  async load() { /* return AgentDefinitionSchema[] */ }
+class MyDbStorage implements AgentStorage {
+  async load(id: string, tenantId?: string): Promise<AgentDefinition | null> { /* ... */ }
+  async loadAll(tenantId?: string): Promise<AgentDefinition[]> { /* ... */ }
+  async save(id: string, def: AgentDefinition, tenantId?: string): Promise<void> { /* ... */ }
 }
+
+AgentRegistry.setStorage(new MyDbStorage());
 ```
 
 ## License

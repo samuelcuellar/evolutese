@@ -1,14 +1,16 @@
 import databaseConnector from "./db.connector";
-import mailConnector from "./mail.connector";
 import apiConnector from "./api.connector";
 import llmConnector from "./llm.connector";
 import type { ConnectorRegistry } from "../shared/index";
+
+export { LLMConnector, type LLMConnectorParams } from "./llm.connector";
+export { DatabaseConnector, type DatabaseActionParams } from "./db.connector";
+export { ApiConnector, type ApiActionParams } from "./api.connector";
 
 export { InMemoryDataConnector } from "./db/InMemoryDataConnector";
 
 const connectors: ConnectorRegistry = {
   db: databaseConnector,
-  mail: mailConnector,
   api: apiConnector,
   llm: llmConnector,
 };
@@ -25,4 +27,3 @@ export function createBaseConnectorRegistry(): ConnectorRegistry {
  * Enterprise logic with tool registration and tenant-overrides is now in @evolutese/connectors.
  */
 export default connectors;
-

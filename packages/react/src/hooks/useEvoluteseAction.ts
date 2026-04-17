@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useEvolutese } from '../providers/EvoluteseProvider';
-import { consumeEvoluteseStream } from '@evolutese/runtime';
+import { consumeEvoluteseStream } from '@evolutese/runtime/client';
 
 export interface UseEvoluteseActionOptions<TResponse> {
   endpoint?: string;
@@ -49,7 +49,7 @@ export function useEvoluteseAction<TResponse = any>(
       const lastData = await consumeEvoluteseStream<TResponse>({
         endpoint: resolvedEndpoint,
         body: runPayload,
-        onEvent: (eventData) => {
+        onEvent: (eventData: any) => {
           if (options?.onEvent) options.onEvent(eventData);
           
           if (eventData.type) {

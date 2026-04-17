@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@evolutese/runtime":        ["../packages/runtime/src/index.ts"],
+      "@evolutese/runtime/*":      ["../packages/runtime/src/*"],
+      "@evolutese/sdk":            ["../packages/sdk/dist/index.d.ts"],
+      "@evolutese/sdk/*":          ["../packages/sdk/dist/*"],
+      "@evolutese/agent-catalog":  ["../packages/agent-catalog/dist/index.js"],
+      "@evolutese/agent-catalog/*":["../packages/agent-catalog/dist/*"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

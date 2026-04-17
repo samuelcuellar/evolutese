@@ -1,5 +1,5 @@
-import { bootstrapRuntime, getCoreRuntimeInstance, setAgentResolver, type AgentResolver, type RuntimePlugin, RuntimePresenter, type ExecutionTraceEvent } from "@evolutese/runtime";
-import { AgentRegistry } from "@evolutese/agent-catalog";
+import { bootstrapRuntime, getCoreRuntimeInstance, setAgentResolver, type AgentResolver, type RuntimePlugin, RuntimePresenter, type ExecutionTraceEvent, type AgentDefinition } from "@evolutese/runtime";
+import { AgentRegistry, BaseAgent } from "@evolutese/agent-catalog";
 import path from "path";
 
 export interface EvoluteseClientOptions {
@@ -69,6 +69,50 @@ export class EvoluteseClient {
     onEvent: (event: ExecutionTraceEvent) => void
   ): Promise<ExecutionResult> {
     return this._execute(payload, onEvent);
+  }
+
+  /**
+   * Permanently registers a programmatic agent definition so it can be
+   * referenced by id in subsequent `execute()` / `stream()` calls.
+   *
+   * The agent remains in the registry until the process exits (or until you
+   * call `AgentRegistry.unregisterAgent(id)` manually).
+   */
+  registerAgent(definition: AgentDefinition): void {
+    const agent = new BaseAgent(definition);
+    AgentRegistry.registerAgent(agent, definition);
+  }
+
+  /**
+   * One-shot execution of an intent on a programmatic agent definition.
+   *
+   * Registers the agent, executes the intent, then removes it from the
+   * registry — so it never pollutes the global catalog.
+   *
+   * Note: concurrent `runAgent` calls with the same `definition.id` will
+   * collide (the second call overwrites the first registration).  Use
+   * unique ids or `registerAgent()` + `execute()` when running in parallel.
+   */
+  async runAgent(
+    definition: AgentDefinition,
+    intentName: string,
+    values: Record<string, any>,
+    options?: { tenant_id?: string; onEvent?: (event: ExecutionTraceEvent) => void }
+  ): Promise<ExecutionResult> {
+    const agent = new BaseAgent(definition);
+    AgentRegistry.registerAgent(agent, definition);
+    try {
+      return await this._execute(
+        {
+          tenant_id: options?.tenant_id ?? "default",
+          intent: `${definition.id}.${intentName}`,
+          values,
+        },
+        options?.onEvent
+      );
+    } finally {
+      AgentRegistry.unregisterAgent(definition.id);
+    }
   }
 
   // ── Core ────────────────────────────────────────────────────────────────────

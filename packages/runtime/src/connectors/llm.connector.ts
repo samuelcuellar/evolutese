@@ -2,7 +2,8 @@ import { logger, type Connector, type ConnectorExecutionContext } from "../share
 import { llmService, LLMRequest, LLMService } from "../llm/index";
 
 export interface LLMConnectorParams {
-  prompt: string;
+  /** Direct prompt text. Optional when objective/guidance are supplied instead. */
+  prompt?: string;
   description?: string;
   input?: Record<string, any>;
   outputSchema?: Record<string, any>;
@@ -34,8 +35,9 @@ function buildSystemPrompt(description?: string, outputSchema?: Record<string, a
 export class LLMConnector implements Connector<LLMConnectorParams> {
 
   constructor(apiKey: string | undefined = process.env.OPENAI_API_KEY) {
-    // Configure global service if key is present. 
-    // Note: In a real multi-tenant scenario, we might want instance-scoped configuration.
+    // Configures the shared default provider. Per-request BYOK overrides are
+    // resolved at execution time via context.metadata.llmConfig, so this only
+    // affects requests that don't supply their own credentials.
     if (apiKey) {
       llmService.configure('openai', { apiKey });
     }
@@ -43,36 +45,8 @@ export class LLMConnector implements Connector<LLMConnectorParams> {
 
   async execute(params: LLMConnectorParams & { objective?: string, guidance?: string }, context?: ConnectorExecutionContext): Promise<any> {
     let { prompt } = params;
-    // destructure let-schema so we can modify it
     const { outputSchema } = params;
     const { description, temperature, maxTokens, model, input, objective, guidance } = params;
-
-    // Auto-inject UI schema if preferredView is document
-    // DEPRECATED: We now use ViewDescriptor metadata (x-ui-*) for document rendering
-    /*
-    if (context && (context as any).metadata?.preferredView === 'document') {
-      if (!outputSchema) {
-        outputSchema = { type: 'object', properties: {} };
-      }
-      // Ensure properties exists
-      if (!outputSchema.properties) {
-        outputSchema.properties = {};
-      }
-
-      // Inject ui if missing
-      if (!outputSchema.properties.ui) {
-        outputSchema.properties.ui = {
-          description: 'Structured view definition for the document renderer',
-          ...STANDARD_UI_SCHEMA
-        };
-      }
-
-      // Inject prompt instructions
-      if (prompt && !prompt.includes("generate a \"ui\" object")) {
-        prompt = prompt + "\n" + STANDARD_UI_PROMPT;
-      }
-    }
-    */
 
     // Auto-construct prompt from objective/guidance if missing
     if (!prompt) {
@@ -114,14 +88,15 @@ export class LLMConnector implements Connector<LLMConnectorParams> {
       let provider: any;
       const llmConfig = context?.metadata?.llmConfig;
 
-      if (llmConfig && llmConfig.apiKey && llmConfig.providerId) {
+      if (llmConfig && (llmConfig.apiKey || llmConfig.providerId === 'ollama') && llmConfig.providerId) {
         logger.debug("[LLMConnector] Using BYOK configuration", {
           provider: llmConfig.providerId,
           model: llmConfig.modelId || model
         });
         provider = LLMService.createFromConfig(llmConfig.providerId, {
           apiKey: llmConfig.apiKey,
-          model: llmConfig.modelId || model
+          model: llmConfig.modelId || model,
+          baseURL: llmConfig.baseURL
         });
       } else {
         provider = llmService.getProvider(); // Gets default (openai)
