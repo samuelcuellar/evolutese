@@ -1,5 +1,11 @@
 # @evolutese/agent-catalog
 
+## 0.2.1
+
+### Patch Changes
+
+- Version bump for consistency across all packages.
+
 ## 0.2.0
 
 ### Minor Changes

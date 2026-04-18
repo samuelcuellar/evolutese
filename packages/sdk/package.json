@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "EvoluteSe Node.js SDK for seamless backend backend and agent runtime integration",
   "author": "EvoluteSe Team",
   "license": "MIT",
