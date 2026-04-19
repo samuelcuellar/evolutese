@@ -425,8 +425,8 @@ function writeFile(filePath: string, content: string): void {
  * published registry. Otherwise falls back to the npm semver range.
  */
 function resolveEvoluteseRefs(fromDir: string): Record<string, string> {
-  const shortNames = ["cli", "sdk", "react", "shared", "runtime", "agent-catalog"];
-  const fallback = "^0.1.0";
+  const shortNames = ["cli", "sdk", "react", "runtime", "agent-catalog", "connectors"];
+  const fallback = "^0.2.1";
 
   // Walk up looking for <root>/packages/react/package.json as a monorepo marker
   let packagesRoot: string | null = null;
@@ -509,10 +509,9 @@ const APP_BACKEND_PKG = (name: string, refs: Record<string, string>) => JSON.str
     evolutese: "evolutese",
   },
   dependencies: {
-    "@evolutese/cli": refs["@evolutese/cli"] ?? "^0.2.0",
-    "@evolutese/sdk": refs["@evolutese/sdk"] ?? "^0.2.0",
-    "@evolutese/runtime": refs["@evolutese/runtime"] ?? "^0.2.0",
-    "@evolutese/agent-catalog": refs["@evolutese/agent-catalog"] ?? "^0.2.0",
+    "@evolutese/sdk": refs["@evolutese/sdk"] ?? "^0.2.1",
+    "@evolutese/runtime": refs["@evolutese/runtime"] ?? "^0.2.1",
+    "@evolutese/agent-catalog": refs["@evolutese/agent-catalog"] ?? "^0.2.1",
     cors: "^2.8.6",
     dotenv: "^17.0.0",
     express: "^4.18.2",
