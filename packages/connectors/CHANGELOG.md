@@ -1,5 +1,11 @@
 # @evolutese/connectors
 
+## 0.2.4
+
+### Minor Changes
+
+- Added `MongoConnector`, `InMemoryMongoConnector`, `buildMongoConnector`, and `buildMongoConnectorFromConfig`. Falls back to in-memory store when no connection string is provided — catalog blueprints work out of the box without infrastructure.
+
 ## 0.2.3
 
 ### Patch Changes

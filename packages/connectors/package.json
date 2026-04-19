@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/connectors",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Evolutese built-in connectors — mail, and more",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -29,10 +29,10 @@
     "mongodb": "^6.0.0"
   },
   "peerDependencies": {
-    "@evolutese/runtime": "^0.2.3"
+    "@evolutese/runtime": "^0.2.4"
   },
   "devDependencies": {
-    "@evolutese/runtime": "^0.2.3",
+    "@evolutese/runtime": "^0.2.4",
     "@types/mongodb": "^4.0.7",
     "@types/node": "^20.4.2",
     "@types/nodemailer": "^6.4.0",
