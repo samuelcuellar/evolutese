@@ -1,5 +1,11 @@
 # @evolutese/sdk
 
+## 0.2.4
+
+### Patch Changes
+
+- Version bump for consistency across all packages.
+
 ## 0.2.3
 
 ### Patch Changes
