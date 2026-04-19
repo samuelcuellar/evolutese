@@ -418,15 +418,34 @@ function writeFile(filePath: string, content: string): void {
 }
 
 /**
+ * Read the installed versions of @evolutese/* packages from the CLI's own
+ * package.json so the scaffold always references the same versions that ship
+ * with the installed CLI — no hardcoded fallbacks to keep in sync.
+ */
+function readCliDeps(): Record<string, string> {
+  try {
+    const cliPkgPath = path.resolve(
+      fileURLToPath(import.meta.url),
+      "..", "..", "..", "package.json"   // dist/commands/ → dist/ → cli/
+    );
+    const cliPkg = JSON.parse(fs.readFileSync(cliPkgPath, "utf-8"));
+    return { ...cliPkg.dependencies, ...cliPkg.peerDependencies };
+  } catch {
+    return {};
+  }
+}
+
+/**
  * Resolve evolutese package references for the scaffolded app.
  *
  * Walks up from `fromDir` looking for a monorepo `packages/` directory.
  * If found, generates `file:` references so the app works without a
- * published registry. Otherwise falls back to the npm semver range.
+ * published registry. Otherwise falls back to the versions declared in the
+ * CLI's own package.json dependencies.
  */
 function resolveEvoluteseRefs(fromDir: string): Record<string, string> {
-  const shortNames = ["cli", "sdk", "react", "shared", "runtime", "agent-catalog"];
-  const fallback = "^0.1.0";
+  const shortNames = ["cli", "sdk", "react", "runtime", "agent-catalog", "connectors"];
+  const cliDeps = readCliDeps();
 
   // Walk up looking for <root>/packages/react/package.json as a monorepo marker
   let packagesRoot: string | null = null;
@@ -452,7 +471,7 @@ function resolveEvoluteseRefs(fromDir: string): Record<string, string> {
         continue;
       }
     }
-    refs[pkg] = fallback;
+    refs[pkg] = cliDeps[pkg] ?? "^0.2.2";
   }
   return refs;
 }
@@ -471,16 +490,26 @@ async function scaffoldAppMode(appDir: string, appName: string): Promise<void> {
   writeFile(path.join(beDir, "server.ts"), APP_BACKEND_SERVER);
   writeFile(path.join(beDir, "evolutese.config.ts"), APP_BACKEND_CONFIG);
   const agentsDir = path.join(beDir, "agents");
-  const tasksCopied = copyBlueprint("tasks", path.join(agentsDir, "tasks"));
-  if (!tasksCopied) {
+  const blueprints = loadBlueprints();
+  const copiedEntries: string[] = [];
+
+  if (blueprints.length > 0) {
+    for (const bp of blueprints) {
+      const copied = copyBlueprint(bp.id, path.join(agentsDir, bp.id));
+      if (copied) copiedEntries.push(`${bp.id}/agent.yml`);
+    }
+  }
+
+  if (copiedEntries.length === 0) {
+    // Catalog not available — write a minimal fallback agent
     const agentName = appName.charAt(0).toUpperCase() + appName.slice(1) + " Agent";
     writeFile(path.join(agentsDir, "tasks", "agent.yml"), FALLBACK_TEMPLATE(agentId, agentName));
-  } else {
-    printSuccess(`Copied blueprint ${chalk.cyan("tasks")} → backend/agents/tasks/agent.yml`);
+    copiedEntries.push("tasks/agent.yml");
   }
+
   writeFile(
     path.join(agentsDir, "registry.json"),
-    JSON.stringify(["tasks/agent.yml"], null, 2) + "\n"
+    JSON.stringify(copiedEntries, null, 2) + "\n"
   );
 
   // ── Frontend ─────────────────────────────────────────────────────────────
@@ -509,10 +538,9 @@ const APP_BACKEND_PKG = (name: string, refs: Record<string, string>) => JSON.str
     evolutese: "evolutese",
   },
   dependencies: {
-    "@evolutese/cli": refs["@evolutese/cli"] ?? "^0.2.0",
-    "@evolutese/sdk": refs["@evolutese/sdk"] ?? "^0.2.0",
-    "@evolutese/runtime": refs["@evolutese/runtime"] ?? "^0.2.0",
-    "@evolutese/agent-catalog": refs["@evolutese/agent-catalog"] ?? "^0.2.0",
+    "@evolutese/sdk": refs["@evolutese/sdk"],
+    "@evolutese/runtime": refs["@evolutese/runtime"],
+    "@evolutese/agent-catalog": refs["@evolutese/agent-catalog"],
     cors: "^2.8.6",
     dotenv: "^17.0.0",
     express: "^4.18.2",

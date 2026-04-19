@@ -1,5 +1,11 @@
 # @evolutese/runtime
 
+## 0.2.2
+
+### Patch Changes
+
+- Version bump for consistency across all packages.
+
 ## 0.2.1
 
 ### Patch Changes

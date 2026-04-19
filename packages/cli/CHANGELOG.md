@@ -1,5 +1,11 @@
 # @evolutese/cli
 
+## 0.2.2
+
+### Patch Changes
+
+- Fix: scaffold template no longer generates references to deprecated `@evolutese/shared` and `@evolutese/llm` packages. Fallback version bumped to `^0.2.1`. `@evolutese/cli` removed from generated app dependencies.
+
 ## 0.2.1
 
 ### Patch Changes

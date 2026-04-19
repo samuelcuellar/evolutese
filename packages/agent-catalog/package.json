@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/agent-catalog",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "EvoluteSe Agent Catalog - Registry and declarative agent loader",
   "author": "EvoluteSe Team",
   "license": "MIT",

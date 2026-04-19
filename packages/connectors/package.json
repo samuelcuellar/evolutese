@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/connectors",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Evolutese built-in connectors — mail, and more",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
