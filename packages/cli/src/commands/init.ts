@@ -204,6 +204,10 @@ export function registerInitCommand(program: Command): void {
             `LLM_PROVIDER=${providerId}`,
             `LLM_MODEL=${modelId}`,
             apiKey ? `LLM_API_KEY=${apiKey}` : `# LLM_API_KEY=your-key-here`,
+            ``,
+            `# MongoDB — leave commented to use in-memory store (no setup required)`,
+            `# MONGO_URI=mongodb://localhost:27017`,
+            `# MONGO_DB=myapp`,
           ];
           fs.writeFileSync(envPath, envLines.join("\n") + "\n");
           printSuccess(`Written to backend/.env`);
@@ -541,6 +545,7 @@ const APP_BACKEND_PKG = (name: string, refs: Record<string, string>) => JSON.str
     "@evolutese/sdk": refs["@evolutese/sdk"],
     "@evolutese/runtime": refs["@evolutese/runtime"],
     "@evolutese/agent-catalog": refs["@evolutese/agent-catalog"],
+    "@evolutese/connectors": refs["@evolutese/connectors"],
     cors: "^2.8.6",
     dotenv: "^17.0.0",
     express: "^4.18.2",
@@ -596,10 +601,16 @@ bootstrap().catch(console.error);
 `;
 
 const APP_BACKEND_CONFIG = `import { defineEvoluteseConfig } from "@evolutese/sdk/config";
+import { buildMongoConnectorFromConfig } from "@evolutese/connectors";
 
 export default defineEvoluteseConfig({
   connectors: {
-    db: { type: "local_memory" },
+    // No MONGO_URI set → runs with in-memory store (no setup required)
+    // Set MONGO_URI in .env to connect to a real MongoDB instance
+    mongo: await buildMongoConnectorFromConfig({
+      connectionString: process.env.MONGO_URI,
+      dbName: process.env.MONGO_DB || "myapp",
+    }),
   },
 });
 `;
