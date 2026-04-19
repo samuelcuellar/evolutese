@@ -43,8 +43,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@evolutese/agent-catalog": "^0.2.0",
-    "@evolutese/runtime": "^0.2.0"
+    "@evolutese/agent-catalog": "^0.2.2",
+    "@evolutese/runtime": "^0.2.2"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
