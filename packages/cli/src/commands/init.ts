@@ -490,16 +490,26 @@ async function scaffoldAppMode(appDir: string, appName: string): Promise<void> {
   writeFile(path.join(beDir, "server.ts"), APP_BACKEND_SERVER);
   writeFile(path.join(beDir, "evolutese.config.ts"), APP_BACKEND_CONFIG);
   const agentsDir = path.join(beDir, "agents");
-  const tasksCopied = copyBlueprint("tasks", path.join(agentsDir, "tasks"));
-  if (!tasksCopied) {
+  const blueprints = loadBlueprints();
+  const copiedEntries: string[] = [];
+
+  if (blueprints.length > 0) {
+    for (const bp of blueprints) {
+      const copied = copyBlueprint(bp.id, path.join(agentsDir, bp.id));
+      if (copied) copiedEntries.push(`${bp.id}/agent.yml`);
+    }
+  }
+
+  if (copiedEntries.length === 0) {
+    // Catalog not available — write a minimal fallback agent
     const agentName = appName.charAt(0).toUpperCase() + appName.slice(1) + " Agent";
     writeFile(path.join(agentsDir, "tasks", "agent.yml"), FALLBACK_TEMPLATE(agentId, agentName));
-  } else {
-    printSuccess(`Copied blueprint ${chalk.cyan("tasks")} → backend/agents/tasks/agent.yml`);
+    copiedEntries.push("tasks/agent.yml");
   }
+
   writeFile(
     path.join(agentsDir, "registry.json"),
-    JSON.stringify(["tasks/agent.yml"], null, 2) + "\n"
+    JSON.stringify(copiedEntries, null, 2) + "\n"
   );
 
   // ── Frontend ─────────────────────────────────────────────────────────────
