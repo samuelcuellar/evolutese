@@ -25,13 +25,18 @@
   "dependencies": {
     "nodemailer": "^6.9.0"
   },
+  "optionalDependencies": {
+    "mongodb": "^6.0.0"
+  },
   "peerDependencies": {
     "@evolutese/runtime": "^0.2.3"
   },
   "devDependencies": {
     "@evolutese/runtime": "^0.2.3",
+    "@types/mongodb": "^4.0.7",
     "@types/node": "^20.4.2",
     "@types/nodemailer": "^6.4.0",
+    "mongodb": "^6.0.0",
     "tsup": "^8.3.5",
     "typescript": "^5.2.0"
   },

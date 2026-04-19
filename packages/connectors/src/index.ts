@@ -1,3 +1,5 @@
+export { MongoConnector, InMemoryMongoConnector, buildMongoConnector, buildMongoConnectorFromConfig } from "./MongoConnector.js";
+
 import * as nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { logger, type Connector, type ConnectorExecutionContext } from "@evolutese/runtime";
