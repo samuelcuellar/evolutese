@@ -418,15 +418,34 @@ function writeFile(filePath: string, content: string): void {
 }
 
 /**
+ * Read the installed versions of @evolutese/* packages from the CLI's own
+ * package.json so the scaffold always references the same versions that ship
+ * with the installed CLI — no hardcoded fallbacks to keep in sync.
+ */
+function readCliDeps(): Record<string, string> {
+  try {
+    const cliPkgPath = path.resolve(
+      fileURLToPath(import.meta.url),
+      "..", "..", "..", "package.json"   // dist/commands/ → dist/ → cli/
+    );
+    const cliPkg = JSON.parse(fs.readFileSync(cliPkgPath, "utf-8"));
+    return { ...cliPkg.dependencies, ...cliPkg.peerDependencies };
+  } catch {
+    return {};
+  }
+}
+
+/**
  * Resolve evolutese package references for the scaffolded app.
  *
  * Walks up from `fromDir` looking for a monorepo `packages/` directory.
  * If found, generates `file:` references so the app works without a
- * published registry. Otherwise falls back to the npm semver range.
+ * published registry. Otherwise falls back to the versions declared in the
+ * CLI's own package.json dependencies.
  */
 function resolveEvoluteseRefs(fromDir: string): Record<string, string> {
   const shortNames = ["cli", "sdk", "react", "runtime", "agent-catalog", "connectors"];
-  const fallback = "^0.2.1";
+  const cliDeps = readCliDeps();
 
   // Walk up looking for <root>/packages/react/package.json as a monorepo marker
   let packagesRoot: string | null = null;
@@ -452,7 +471,7 @@ function resolveEvoluteseRefs(fromDir: string): Record<string, string> {
         continue;
       }
     }
-    refs[pkg] = fallback;
+    refs[pkg] = cliDeps[pkg] ?? "^0.2.2";
   }
   return refs;
 }
@@ -509,9 +528,9 @@ const APP_BACKEND_PKG = (name: string, refs: Record<string, string>) => JSON.str
     evolutese: "evolutese",
   },
   dependencies: {
-    "@evolutese/sdk": refs["@evolutese/sdk"] ?? "^0.2.1",
-    "@evolutese/runtime": refs["@evolutese/runtime"] ?? "^0.2.1",
-    "@evolutese/agent-catalog": refs["@evolutese/agent-catalog"] ?? "^0.2.1",
+    "@evolutese/sdk": refs["@evolutese/sdk"],
+    "@evolutese/runtime": refs["@evolutese/runtime"],
+    "@evolutese/agent-catalog": refs["@evolutese/agent-catalog"],
     cors: "^2.8.6",
     dotenv: "^17.0.0",
     express: "^4.18.2",
