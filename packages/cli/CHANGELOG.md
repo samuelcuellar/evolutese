@@ -1,5 +1,13 @@
 # @evolutese/cli
 
+## 0.2.3
+
+### Patch Changes
+
+- `evolutese init --mode app` now copies all catalog blueprints instead of only `tasks`.
+- Scaffold reads `@evolutese/*` versions dynamically from the CLI's own `package.json` — no more hardcoded fallbacks.
+- Vite upgraded to `^6.4.2` and `@vitejs/plugin-react` to `^5.2.0` in the generated frontend — resolves CVE-2025-GHSA-67mh-4wv8-2f99.
+
 ## 0.2.2
 
 ### Patch Changes

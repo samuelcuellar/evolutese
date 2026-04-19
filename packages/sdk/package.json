@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/sdk",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "EvoluteSe Node.js SDK for seamless backend backend and agent runtime integration",
   "author": "EvoluteSe Team",
   "license": "MIT",
@@ -43,8 +43,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@evolutese/agent-catalog": "^0.2.0",
-    "@evolutese/runtime": "^0.2.0"
+    "@evolutese/agent-catalog": "^0.2.3",
+    "@evolutese/runtime": "^0.2.3"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

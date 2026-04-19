@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/agent-catalog",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "EvoluteSe Agent Catalog - Registry and declarative agent loader",
   "author": "EvoluteSe Team",
   "license": "MIT",
@@ -24,8 +24,7 @@
   },
   "files": [
     "dist/**/*",
-    "registry.json",
-    "tasks/**/*",
+    "lib/agents/**/*",
     "README.md"
   ],
   "scripts": {
@@ -36,7 +35,7 @@
     "validate": "ts-node scripts/validate-agent.ts"
   },
   "dependencies": {
-    "@evolutese/runtime": "^0.2.0",
+    "@evolutese/runtime": "^0.2.3",
     "yaml": "^2.8.2"
   },
   "devDependencies": {

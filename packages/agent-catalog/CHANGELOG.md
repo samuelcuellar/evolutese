@@ -1,5 +1,11 @@
 # @evolutese/agent-catalog
 
+## 0.2.3
+
+### Patch Changes
+
+- `lib/agents/` now included in published package — all catalog blueprints (customers, workflow, invoice, claim, tasks, users, reconciliation) are available to the CLI scaffold.
+
 ## 0.2.2
 
 ### Patch Changes
