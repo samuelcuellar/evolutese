@@ -622,7 +622,7 @@ const APP_FRONTEND_PKG = (name: string, reactRef: string) => JSON.stringify({
   devDependencies: {
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^6.0.1",
+    "@vitejs/plugin-react": "^5.2.0",
     autoprefixer: "^10.4.0",
     postcss: "^8.4.0",
     tailwindcss: "^3.4.0",
