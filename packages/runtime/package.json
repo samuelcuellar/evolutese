@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/runtime",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "EvoluteSe Runtime - Core agent execution engine",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
