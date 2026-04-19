@@ -26,10 +26,10 @@
     "nodemailer": "^6.9.0"
   },
   "peerDependencies": {
-    "@evolutese/runtime": "*"
+    "@evolutese/runtime": "^0.2.2"
   },
   "devDependencies": {
-    "@evolutese/runtime": "*",
+    "@evolutese/runtime": "^0.2.2",
     "@types/node": "^20.4.2",
     "@types/nodemailer": "^6.4.0",
     "tsup": "^8.3.5",
