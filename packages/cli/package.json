@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/cli",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "EvoluteSe CLI \u2014 runtime lifecycle tooling for developers",
   "type": "module",
   "author": "EvoluteSe Team",
