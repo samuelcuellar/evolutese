@@ -1,5 +1,11 @@
 # @evolutese/cli
 
+## 0.2.4
+
+### Minor Changes
+
+- New command `evolutese agent new` — interactive wizard to scaffold agent YAML from scratch. Detects app/headless project structure, validates against Zod schema before writing, and registers the agent in `registry.json`.
+
 ## 0.2.3
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/cli",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "EvoluteSe CLI \u2014 runtime lifecycle tooling for developers",
   "type": "module",
   "author": "EvoluteSe Team",
@@ -28,9 +28,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@evolutese/agent-catalog": "^0.2.3",
-    "@evolutese/runtime": "^0.2.3",
-    "@evolutese/sdk": "^0.2.3",
+    "@evolutese/agent-catalog": "^0.2.4",
+    "@evolutese/runtime": "^0.2.4",
+    "@evolutese/sdk": "^0.2.4",
     "@inquirer/prompts": "^8.4.1",
     "chalk": "^4.1.2",
     "commander": "^12.1.0",

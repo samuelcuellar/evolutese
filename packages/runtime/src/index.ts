@@ -70,6 +70,7 @@ export type {
   Connector,
   ConnectorRegistry
 } from "./shared/index";
+export type { DataConnector } from "./types/connector-base.types";
 
 export type {
   MCPRuntimeOptions
