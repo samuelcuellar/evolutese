@@ -5,6 +5,7 @@ import { registerDevCommand } from "./commands/dev.js";
 import { registerDoctorCommand } from "./commands/doctor.js";
 import { registerValidateCommand } from "./commands/validate.js";
 import { registerInitCommand } from "./commands/init.js";
+import { registerAgentCommand } from "./commands/agent.js";
 
 const require = createRequire(import.meta.url);
 const { version } = require("../package.json") as { version: string };
@@ -17,6 +18,7 @@ program
   .version(version);
 
 registerInitCommand(program);
+registerAgentCommand(program);
 registerDevCommand(program);
 registerDoctorCommand(program);
 registerValidateCommand(program);
