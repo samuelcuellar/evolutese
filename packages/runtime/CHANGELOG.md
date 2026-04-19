@@ -1,5 +1,11 @@
 # @evolutese/runtime
 
+## 0.2.3
+
+### Patch Changes
+
+- Upgraded `@anthropic-ai/sdk` to `^0.50.0`, `@google/generative-ai` to `^0.24.0`, and `openai` to `^5.x` — eliminates `node-domexception` deprecation warning on install.
+
 ## 0.2.2
 
 ### Patch Changes
