@@ -1,5 +1,13 @@
 # @evolutese/agent-catalog
 
+## 0.2.5
+
+### Patch Changes
+
+- 16fe17c: Rewrite all package READMEs, add `evolutese agent new` docs, update npm package descriptions, and soften the open-core policy in the root README.
+- Updated dependencies [16fe17c]
+  - @evolutese/runtime@0.2.5
+
 ## 0.2.4
 
 ### Patch Changes
