@@ -1,7 +1,7 @@
 {
   "name": "@evolutese/cli",
   "version": "0.2.4",
-  "description": "EvoluteSe CLI \u2014 runtime lifecycle tooling for developers",
+  "description": "Official CLI for Evolutese — scaffold projects, create agents, validate definitions, and run the dev server",
   "type": "module",
   "author": "EvoluteSe Team",
   "license": "MIT",
