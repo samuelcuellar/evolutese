@@ -1,7 +1,7 @@
 {
   "name": "@evolutese/react",
   "version": "0.2.4",
-  "description": "React components and hooks for EvoluteSe framework",
+  "description": "React components and hooks for building agent-powered UIs with Evolutese",
   "author": "EvoluteSe Team",
   "license": "MIT",
   "repository": {

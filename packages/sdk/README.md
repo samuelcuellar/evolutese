@@ -1,6 +1,6 @@
 # @evolutese/sdk
 
-Node.js SDK for integrating the Evolutese agent runtime into Express and Next.js backends.
+Node.js SDK for building agent-powered backends with Evolutese. Integrates with Express and Next.js — handles routing, LLM calls, streaming, and agent catalog out of the box.
 
 ## Installation
 
@@ -14,23 +14,24 @@ npm install @evolutese/sdk
 import { EvoluteseClient } from '@evolutese/sdk';
 
 const client = new EvoluteseClient({
-  provider: 'openai',           // or 'anthropic' | 'google' | 'ollama' | 'openrouter'
-  model:    'gpt-4o',
-  apiKey:   process.env.OPENAI_API_KEY,
+  provider: 'google',   // 'openai' | 'anthropic' | 'google' | 'ollama' | 'openrouter'
+  model:    'gemini-2.5-flash',
+  apiKey:   process.env.GOOGLE_API_KEY,
 });
 
 await client.init(); // loads agents from ./agents/ and bootstraps the runtime
 
-// Fire-and-forget
+// Call an intent directly
 const result = await client.execute({
   tenant_id: 'acme',
-  intent:    'notifications.send_welcome_email',
-  values:    { name: 'Alice', email: 'alice@example.com' },
+  intent:    'invoice.draft_invoice',
+  values:    { customer: 'Alice', amount: 200 },
 });
 
-// Streaming
-await client.stream({ tenant_id: 'acme', intent: '...', values: {} }, (event) => {
-  console.log(event);
+// Or let the LLM route from free text
+const result = await client.execute({
+  tenant_id: 'acme',
+  text: 'Create an invoice for Alice for 200 EUR',
 });
 ```
 
@@ -47,9 +48,9 @@ async function bootstrap() {
   const app = express();
   app.use(express.json());
 
-  app.post('/api/assistant',       createExpressHandler(client));      // SSE streaming
-  app.post('/api/assistant/sync',  createExpressRestHandler(client));  // REST JSON
-  app.get('/api/agents',           createCatalogExpressHandler());     // agent catalog
+  app.post('/api/assistant',      createExpressHandler(client));     // SSE streaming
+  app.post('/api/assistant/sync', createExpressRestHandler(client)); // REST JSON
+  app.get('/api/agents',          createCatalogExpressHandler());    // agent catalog
 
   app.listen(4000);
 }
@@ -60,14 +61,43 @@ bootstrap();
 
 ```typescript
 // app/api/assistant/route.ts
-import { EvoluteseClient, createNextRoute, createNextRestRoute } from '@evolutese/sdk';
+import { EvoluteseClient, createNextRoute } from '@evolutese/sdk';
 
 const client = new EvoluteseClient({ provider: 'openai', model: 'gpt-4o', apiKey: process.env.OPENAI_API_KEY });
 await client.init();
 
 export const POST = createNextRoute(client);      // SSE via Web Streams
-// or:
 // export const POST = createNextRestRoute(client); // REST JSON
+```
+
+## Streaming
+
+```typescript
+await client.stream(
+  { tenant_id: 'acme', text: 'List all customers' },
+  (event) => {
+    console.log(event.type, event.data);
+  }
+);
+```
+
+## Connectors
+
+Register connectors at init to wire agents to real infrastructure:
+
+```typescript
+import { buildMongoConnectorFromConfig } from '@evolutese/connectors';
+
+const client = new EvoluteseClient({ provider: 'openai', model: 'gpt-4o', apiKey: process.env.OPENAI_API_KEY });
+
+await client.init({
+  connectors: {
+    mongo: await buildMongoConnectorFromConfig({
+      connectionString: process.env.MONGO_URI, // omit for in-memory fallback
+      dbName: 'myapp',
+    }),
+  },
+});
 ```
 
 ## Programmatic agents (no YAML)
@@ -81,12 +111,12 @@ const def = defineAgent('greeter')
   .intent({ name: 'greet', type: 'workflow', steps: [{ id: 's1', action: 'send' }] })
   .build();
 
-// One-shot — agent is registered then removed automatically
+// One-shot — registered and removed automatically
 const result = await client.runAgent(def, 'greet', { email: 'alice@example.com', body: 'Hello!' });
 
 // Persistent — stays in registry for the process lifetime
 client.registerAgent(def);
-const result2 = await client.execute({ tenant_id: 'default', intent: 'greeter.greet', values: { ... } });
+await client.execute({ tenant_id: 'default', intent: 'greeter.greet', values: { email: 'alice@example.com', body: 'Hello!' } });
 ```
 
 ## Local models (Ollama)

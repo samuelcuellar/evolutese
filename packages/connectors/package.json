@@ -1,7 +1,7 @@
 {
   "name": "@evolutese/connectors",
   "version": "0.2.4",
-  "description": "Evolutese built-in connectors — mail, and more",
+  "description": "Built-in connectors for the Evolutese runtime — MongoDB (with in-memory fallback) and SMTP mail",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
