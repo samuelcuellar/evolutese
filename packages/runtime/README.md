@@ -1,10 +1,8 @@
 # @evolutese/runtime
 
-Core, headless agent execution engine for the Evolutese platform.
+Core agent execution engine for the Evolutese platform. Handles intent resolution, LLM routing, multi-step graph execution, memory, and checkpointing.
 
-## Overview
-
-`@evolutese/runtime` orchestrates agent intent resolution, schema validation, multi-step workflows, and LLM integration. It is **Open Core**: the engine and all built-in connectors (db, api, llm) are open-source; optional connectors (mail) live in `@evolutese/connectors`.
+Most developers interact with the runtime indirectly through `@evolutese/sdk`. Use this package directly when you need low-level control or want to build your own integration layer.
 
 ## Installation
 
@@ -12,64 +10,61 @@ Core, headless agent execution engine for the Evolutese platform.
 npm install @evolutese/runtime
 ```
 
-## Bootstrap
-
-```typescript
-import { bootstrapRuntime, getCoreRuntimeInstance } from '@evolutese/runtime';
-
-await bootstrapRuntime({
-  connectors: { /* named connector map */ },
-  presenter:  new RuntimePresenter(), // optional — enables structured view output
-});
-
-const runtime = getCoreRuntimeInstance();
-const result  = await runtime.executeIntent(
-  { agentId: 'notifications', intentId: 'send_welcome_email', actionId: 'send_welcome_email', input: { name: 'Alice', email: 'alice@example.com' } },
-  { tenantId: 'default' }
-);
-```
-
 ## LLM providers
 
 | Provider | id | Notes |
 |----------|----|-------|
-| OpenAI | `openai` | Default |
-| Anthropic | `anthropic` | |
-| Google Gemini | `google` | |
-| Ollama (local) | `ollama` | No API key — runs on `localhost:11434` |
-| OpenRouter | `openrouter` | API key from openrouter.ai |
+| OpenAI | `openai` | GPT-4o and family |
+| Anthropic | `anthropic` | Claude |
+| Google | `google` | Gemini |
+| Ollama | `ollama` | Local models, no API key — runs on `localhost:11434` |
+| OpenRouter | `openrouter` | 200+ models via openrouter.ai |
 
-Configure at bootstrap:
+## Bootstrap
 
 ```typescript
-import { llmService, OllamaProvider } from '@evolutese/runtime';
+import { bootstrapRuntime, getCoreRuntimeInstance, RuntimePresenter } from '@evolutese/runtime';
 
-// Custom base URL for Ollama
-llmService.configure('ollama', { baseURL: 'http://192.168.1.5:11434/v1', model: 'llama3.2' });
+await bootstrapRuntime({
+  connectors: { mongo: myMongoConnector },
+  presenter:  new RuntimePresenter(),
+});
 
-// Custom provider (any OpenAI-compatible endpoint)
-llmService.registerProvider(new OllamaProvider('http://my-server:11434/v1', 'phi4'));
+const runtime = getCoreRuntimeInstance();
+await runtime.executeIntent(
+  { agentId: 'invoice', intentId: 'draft_invoice', actionId: 'draft_invoice', input: { customer: 'Alice', amount: 200 } },
+  { tenantId: 'default' }
+);
 ```
+
+## Custom LLM configuration
+
+```typescript
+import { llmService } from '@evolutese/runtime';
+
+// Override model or base URL per provider
+llmService.configure('ollama', { baseURL: 'http://192.168.1.5:11434/v1', model: 'llama3.2' });
+```
+
+## Pluggable interfaces
+
+| Interface | Purpose |
+|-----------|---------|
+| `AgentResolver` | Custom agent lookup — replace or extend the YAML registry |
+| `IStateManager` | Execution state storage — swap in Redis or Postgres |
+| `IPresenter` | Output formatting — JSON, PDF, HTML |
+| `RuntimePlugin` | Lifecycle hooks — run logic before any intent executes |
+| `LLMProvider` | Custom LLM backend — any OpenAI-compatible endpoint |
 
 ## Browser-safe entrypoint
 
-For frontend bundlers (React, Vue, Svelte) use the isomorphic sub-path — no Node.js APIs:
+For frontend bundlers use the `/client` sub-path — no Node.js APIs:
 
 ```typescript
 import type { AgentDefinition, FlowStep } from '@evolutese/runtime/client';
 import { consumeEvoluteseStream } from '@evolutese/runtime/client';
 ```
 
-## Pluggable architecture
-
-| Interface | Purpose |
-|-----------|---------|
-| `AgentResolver` | Custom agent lookup (replaces YAML registry) |
-| `IStateManager` | Execution state — swap in Redis/Postgres |
-| `IPresenter` | Output format — JSON, PDF, HTML |
-| `RuntimePlugin` | Lifecycle hook — runs before any intent executes |
-| `LLMProvider` | Custom LLM backend |
-
 ## License
 
-Evolutese Runtime is open-core. See LICENSE for details.
+MIT

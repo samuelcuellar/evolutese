@@ -1,6 +1,6 @@
 # @evolutese/connectors
 
-Built-in connectors for the Evolutese runtime — mail (SMTP via nodemailer), and more.
+Built-in connectors for the Evolutese runtime — MongoDB and SMTP mail out of the box.
 
 ## Installation
 
@@ -10,20 +10,76 @@ npm install @evolutese/connectors
 
 > `@evolutese/runtime` must also be installed (peer dependency).
 
+---
+
+## MongoConnector
+
+Connects agents to MongoDB. Falls back to an **in-memory store** when no connection string is provided — catalog blueprints work out of the box without any infrastructure.
+
+```typescript
+import { buildMongoConnectorFromConfig } from '@evolutese/connectors';
+
+const mongo = await buildMongoConnectorFromConfig({
+  connectionString: process.env.MONGO_URI, // omit for in-memory fallback
+  dbName: 'myapp',
+});
+
+await bootstrapRuntime({ connectors: { mongo } });
+```
+
+### In-memory mode (development / testing)
+
+```typescript
+import { InMemoryMongoConnector } from '@evolutese/connectors';
+
+const mongo = new InMemoryMongoConnector();
+// Data lives in memory — resets on process restart
+```
+
+### Real MongoDB
+
+```typescript
+import { MongoClient } from 'mongodb';
+import { MongoConnector } from '@evolutese/connectors';
+
+const client = new MongoClient(process.env.MONGO_URI);
+await client.connect();
+const mongo = new MongoConnector(client.db('myapp'));
+```
+
+### Agent YAML usage
+
+```yaml
+actions:
+  - id: save_invoice
+    connector: mongo
+    params:
+      collection: invoices
+      insert: { customer: "{{customer}}", amount: "{{amount}}" }
+
+  - id: list_invoices
+    connector: mongo
+    params:
+      collection: invoices
+      find: {}
+```
+
+Supported operations: `find`, `insert`, `update`, `delete`.
+
+---
+
 ## MailConnector
 
-Sends transactional email via SMTP. Falls back to simulation mode when no SMTP config is found, so development works without a mail server.
+Sends transactional email via SMTP. Falls back to simulation mode when no SMTP config is found.
 
 ```typescript
 import { MailConnector } from '@evolutese/connectors';
-import { bootstrapRuntime } from '@evolutese/runtime';
 
 await bootstrapRuntime({
   connectors: {
     mail: new MailConnector({
       host:   'smtp.example.com',
       port:   587,
-      secure: false,
       auth:   { user: 'user@example.com', pass: process.env.SMTP_PASS },
       from:   'no-reply@example.com',
     }),
@@ -32,8 +88,6 @@ await bootstrapRuntime({
 ```
 
 ### Environment variables
-
-Instead of passing config directly you can set env vars and call `new MailConnector()` with no arguments:
 
 | Variable | Default |
 |----------|---------|
@@ -47,9 +101,10 @@ Instead of passing config directly you can set env vars and call `new MailConnec
 ### Test connectivity
 
 ```typescript
-const connector = new MailConnector();
-const { success, message } = await connector.test();
+const { success, message } = await new MailConnector().test();
 ```
+
+---
 
 ## License
 
