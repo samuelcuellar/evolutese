@@ -173,7 +173,11 @@ Contributions are welcome — bugfixes, docs, tests, and new connectors are espe
 3. Commit your changes following [Conventional Commits](https://www.conventionalcommits.org/)
 4. Open a pull request against `develop`
 
-> PRs that replicate features exclusive to [Evolutese Cloud](https://evolutese.com) — distributed memory (Redis), persistent graph execution, multi-tenancy, and the agent studio — will not be merged into this repository.
+### Open Core Policy
+
+This repository contains the core engine, CLI, and local development framework of Evolutese. Our goal is to provide a robust, standalone runtime that developers can use and build on freely.
+
+To maintain a clear distinction between the community version and our enterprise offerings, features specifically designed for large-scale production — such as distributed memory (Redis), multi-tenancy, and the Agent Studio — are exclusive to [Evolutese Cloud](https://evolutese.com).
 
 Releases are managed with [Changesets](https://github.com/changesets/changesets). Add a changeset for any user-facing change:
 

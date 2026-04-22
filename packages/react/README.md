@@ -8,7 +8,13 @@ React components and hooks for building agent-powered UIs with the Evolutese run
 npm install @evolutese/react
 ```
 
+> Peer dependencies: `react >= 18`, `react-dom >= 18`. The backend must expose an SSE endpoint via `@evolutese/sdk`.
+
+---
+
 ## Setup
+
+Wrap your app in `EvoluteseProvider` and point it at your backend:
 
 ```tsx
 import { EvoluteseProvider } from '@evolutese/react';
@@ -25,17 +31,19 @@ export default function App() {
 }
 ```
 
+---
+
 ## Hooks
 
 ### `useEvoluteseAction`
 
-Primary hook for executing agent intents with SSE streaming:
+Primary hook — SSE streaming, pending state, and result data in one call.
 
 ```tsx
 import { useEvoluteseAction } from '@evolutese/react';
 
 function MyComponent() {
-  const { execute, isPending, stream, data, error } = useEvoluteseAction({
+  const { execute, isPending, data, error } = useEvoluteseAction({
     onComplete: (result) => console.log('done', result),
     onError:    (err)    => console.error(err),
   });
@@ -50,7 +58,7 @@ function MyComponent() {
 
 ### `useAgent`
 
-Lower-level hook with full message history and event log:
+Lower-level hook with full message history and raw SSE event log.
 
 ```tsx
 import { useAgent } from '@evolutese/react';
@@ -62,44 +70,33 @@ const { state, status, send, reset } = useAgent({
 });
 
 await send({ text: 'List all tasks' });
-// state.messages — chat history
+// state.messages — full chat history
 // state.events   — raw SSE events
 // status         — 'idle' | 'running' | 'streaming' | 'error'
 ```
+
+---
 
 ## Components
 
 ### `AgentBar`
 
-Left sidebar showing all agents and their intents. Fetches from `GET /api/agents`.
+Left sidebar listing all agents and their intents. Fetches the catalog from `GET /api/agents` and highlights the currently active intent.
 
 ```tsx
 <AgentBar
   fetchAgents={async () => (await fetch('/api/agents')).json().then(d => d.agents)}
   brandName="My App"
   width={300}
-  activeKey={view?.intent}             // highlights current intent
+  activeKey={view?.intent}
   onNavigate={(key) => handleCommand(key)}
   onClose={() => setOpen(false)}
 />
 ```
 
-### `CommandPanel`
-
-Chat panel — input field + message history + streaming trace.
-
-```tsx
-<CommandPanel
-  messages={messages}
-  onCommand={(text) => execute({ text, tenant_id: 'default' })}
-  isLoading={isPending}
-  width={384}
-/>
-```
-
 ### `DynamicViewSlot`
 
-Center content area. Auto-renders the correct view type (table, form, document) based on the agent response.
+Center content area. Renders the right view type — table, form, or document — automatically based on the agent response. No frontend logic to write.
 
 ```tsx
 <DynamicViewSlot
@@ -110,19 +107,46 @@ Center content area. Auto-renders the correct view type (table, form, document) 
 />
 ```
 
-## Full layout
+### `CommandPanel`
+
+Chat input + message history + streaming execution trace.
 
 ```tsx
-<EvoluteseProvider apiEndpoint="http://localhost:4000/api/assistant" tenantId="default">
-  <div className="flex h-screen">
-    <AgentBar fetchAgents={fetchAgents} brandName="My App" onNavigate={handleCommand} />
-    <div className="flex-1">
-      <DynamicViewSlot view={view} onViewChange={setView} onQuickCommand={handleCommand} />
-    </div>
-    <CommandPanel messages={messages} onCommand={handleCommand} isLoading={isPending} />
-  </div>
-</EvoluteseProvider>
+<CommandPanel
+  messages={messages}
+  onCommand={(text) => execute({ text, tenant_id: 'default' })}
+  isLoading={isPending}
+  width={384}
+/>
 ```
+
+---
+
+## Full layout
+
+The three components are designed to compose into a standard agent UI:
+
+```tsx
+import { EvoluteseProvider, AgentBar, DynamicViewSlot, CommandPanel } from '@evolutese/react';
+
+export default function Layout() {
+  return (
+    <EvoluteseProvider apiEndpoint="http://localhost:4000/api/assistant" tenantId="default">
+      <div className="flex h-screen">
+        <AgentBar fetchAgents={fetchAgents} brandName="My App" onNavigate={handleCommand} />
+        <div className="flex-1">
+          <DynamicViewSlot view={view} onViewChange={setView} onQuickCommand={handleCommand} />
+        </div>
+        <CommandPanel messages={messages} onCommand={handleCommand} isLoading={isPending} />
+      </div>
+    </EvoluteseProvider>
+  );
+}
+```
+
+`evolutese init` scaffolds this layout automatically in the generated frontend.
+
+---
 
 ## License
 
