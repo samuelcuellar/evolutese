@@ -575,11 +575,13 @@ const APP_BACKEND_SERVER = `import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { EvoluteseClient, createExpressHandler, createCatalogExpressHandler } from "@evolutese/sdk";
+import config from "./evolutese.config.js";
 
 const client = new EvoluteseClient({
   apiKey: process.env.LLM_API_KEY,
   provider: process.env.LLM_PROVIDER || "openai",
   model: process.env.LLM_MODEL || "gpt-4o",
+  connectors: config.connectors,
 });
 
 async function bootstrap() {
@@ -603,14 +605,17 @@ bootstrap().catch(console.error);
 const APP_BACKEND_CONFIG = `import { defineEvoluteseConfig } from "@evolutese/sdk/config";
 import { buildMongoConnectorFromConfig } from "@evolutese/connectors";
 
+// No MONGO_URI set → runs with in-memory store (no setup required)
+// Set MONGO_URI in .env to connect to a real MongoDB instance
+const store = await buildMongoConnectorFromConfig({
+  connectionString: process.env.MONGO_URI,
+  dbName: process.env.MONGO_DB || "myapp",
+});
+
 export default defineEvoluteseConfig({
   connectors: {
-    // No MONGO_URI set → runs with in-memory store (no setup required)
-    // Set MONGO_URI in .env to connect to a real MongoDB instance
-    mongo: await buildMongoConnectorFromConfig({
-      connectionString: process.env.MONGO_URI,
-      dbName: process.env.MONGO_DB || "myapp",
-    }),
+    mongo: store,
+    db: store,
   },
 });
 `;
