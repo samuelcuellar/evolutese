@@ -31,7 +31,7 @@ evolutese init
 ✔ Copied blueprint tasks  → backend/agents/tasks/agent.yml
 ✔ Copied blueprint invoice → backend/agents/invoice/agent.yml
 ✔ Copied blueprint customers → backend/agents/customers/agent.yml
-... (7 blueprints total)
+... (5 blueprints total)
 ✔ Created frontend/ (Vite + React)
 ✔ Written to backend/.env
 
@@ -128,7 +128,7 @@ const client = new EvoluteseClient({ provider: 'ollama', model: 'gemma3' });
 | Package | Description |
 |---------|-------------|
 | [`@evolutese/runtime`](./packages/runtime) | Core execution engine — graph executor, LLM service, memory, checkpointing |
-| [`@evolutese/agent-catalog`](./packages/agent-catalog) | YAML agent registry and loader — 7 ready-to-use blueprints included |
+| [`@evolutese/agent-catalog`](./packages/agent-catalog) | YAML agent registry and loader — 5 ready-to-use blueprints included |
 | [`@evolutese/sdk`](./packages/sdk) | Express / Next.js integration, `EvoluteseClient`, programmatic agent API |
 | [`@evolutese/react`](./packages/react) | React components and hooks (`useAgent`, `AgentBar`, `DynamicViewSlot`) |
 | [`@evolutese/connectors`](./packages/connectors) | Built-in connectors — MongoDB (+ in-memory fallback), SMTP mail |

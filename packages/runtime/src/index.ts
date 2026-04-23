@@ -171,7 +171,7 @@ export async function bootstrapRuntime(options?: {
 
   // --- Phase 1: build RuntimeContext from base options ---
   const ctx: RuntimeContext = {
-    connectors: options?.connectors ?? createBaseConnectorRegistry(),
+    connectors: { ...createBaseConnectorRegistry(), ...(options?.connectors ?? {}) },
     tenantConnectorRegistry: options?.tenantConnectorRegistry,
     stateManager: options?.stateManager,
     auditLogger: options?.auditLogger,

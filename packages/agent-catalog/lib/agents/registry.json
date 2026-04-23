@@ -1,9 +1,7 @@
 [
   "customers/agent.yml",
-  "workflow/agent.yml",
   "invoice/agent.yml",
   "claim/agent.yml",
   "tasks/agent.yml",
-  "users/agent.yml",
-  "reconciliation/agent.yml"
+  "users/agent.yml"
 ]
