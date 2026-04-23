@@ -166,14 +166,16 @@ evolutese doctor        # check environment and config
 
 ## Contributing
 
-Contributions are welcome — bugfixes, docs, tests, and new connectors are especially appreciated.
+Contributions are welcome — bugfixes, new connectors, docs, and tests are especially appreciated.
 
 1. Fork the repository
 2. Create a feature branch from `develop`: `git checkout -b feat/my-feature`
 3. Commit your changes following [Conventional Commits](https://www.conventionalcommits.org/)
 4. Open a pull request against `develop`
 
-> PRs that replicate features exclusive to [Evolutese Cloud](https://evolutese.com) — distributed memory (Redis), persistent graph execution, multi-tenancy, and the agent studio — will not be merged into this repository.
+### Open Core Policy
+
+This repository contains the core runtime, CLI, and local development framework. Contributions that extend the runtime, add connectors, or improve the developer experience are in scope.
 
 Releases are managed with [Changesets](https://github.com/changesets/changesets). Add a changeset for any user-facing change:
 
