@@ -1,5 +1,13 @@
 # @evolutese/react
 
+## 0.2.6
+
+### Patch Changes
+
+- 53e0d14: Fix bootstrapRuntime to merge base connectors (llm, db, api) with user-provided connectors instead of replacing them. Wire evolutese.config.ts into server.ts. Remove workflow and reconciliation blueprints that depend on unimplemented connectors. Upgrade nodemailer to ^8.0.5 and uuid to ^14.0.0.
+- Updated dependencies [53e0d14]
+  - @evolutese/runtime@0.2.6
+
 ## 0.2.5
 
 ### Patch Changes
