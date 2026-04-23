@@ -23,7 +23,7 @@
     "README.md"
   ],
   "dependencies": {
-    "nodemailer": "^6.9.0"
+    "nodemailer": "^8.0.5"
   },
   "optionalDependencies": {
     "mongodb": "^6.0.0"

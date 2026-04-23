@@ -2,11 +2,13 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { EvoluteseClient, createExpressHandler, createCatalogExpressHandler } from "@evolutese/sdk";
+import config from "./evolutese.config.js";
 
 const client = new EvoluteseClient({
   apiKey: process.env.LLM_API_KEY,
   provider: process.env.LLM_PROVIDER || "openai",
   model: process.env.LLM_MODEL || "gpt-4o",
+  connectors: config.connectors,
 });
 
 async function bootstrap() {
