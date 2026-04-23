@@ -31,7 +31,7 @@ evolutese init
 ✔ Copied blueprint tasks  → backend/agents/tasks/agent.yml
 ✔ Copied blueprint invoice → backend/agents/invoice/agent.yml
 ✔ Copied blueprint customers → backend/agents/customers/agent.yml
-... (5 blueprints total)
+... (7 blueprints total)
 ✔ Created frontend/ (Vite + React)
 ✔ Written to backend/.env
 
@@ -128,7 +128,7 @@ const client = new EvoluteseClient({ provider: 'ollama', model: 'gemma3' });
 | Package | Description |
 |---------|-------------|
 | [`@evolutese/runtime`](./packages/runtime) | Core execution engine — graph executor, LLM service, memory, checkpointing |
-| [`@evolutese/agent-catalog`](./packages/agent-catalog) | YAML agent registry and loader — 5 ready-to-use blueprints included |
+| [`@evolutese/agent-catalog`](./packages/agent-catalog) | YAML agent registry and loader — 7 ready-to-use blueprints included |
 | [`@evolutese/sdk`](./packages/sdk) | Express / Next.js integration, `EvoluteseClient`, programmatic agent API |
 | [`@evolutese/react`](./packages/react) | React components and hooks (`useAgent`, `AgentBar`, `DynamicViewSlot`) |
 | [`@evolutese/connectors`](./packages/connectors) | Built-in connectors — MongoDB (+ in-memory fallback), SMTP mail |
@@ -166,7 +166,7 @@ evolutese doctor        # check environment and config
 
 ## Contributing
 
-Contributions are welcome — bugfixes, new connectors, docs, and tests are especially appreciated.
+Contributions are welcome — bugfixes, docs, tests, and new connectors are especially appreciated.
 
 1. Fork the repository
 2. Create a feature branch from `develop`: `git checkout -b feat/my-feature`
@@ -175,7 +175,9 @@ Contributions are welcome — bugfixes, new connectors, docs, and tests are espe
 
 ### Open Core Policy
 
-This repository contains the core runtime, CLI, and local development framework. Contributions that extend the runtime, add connectors, or improve the developer experience are in scope.
+This repository contains the core engine, CLI, and local development framework of Evolutese. Our goal is to provide a robust, standalone runtime that developers can use and build on freely.
+
+To maintain a clear distinction between the community version and our enterprise offerings, features specifically designed for large-scale production — such as distributed memory (Redis), multi-tenancy, and the Agent Studio — are exclusive to [Evolutese Cloud](https://evolutese.com).
 
 Releases are managed with [Changesets](https://github.com/changesets/changesets). Add a changeset for any user-facing change:
 

@@ -1,7 +1,7 @@
 {
   "name": "@evolutese/react",
-  "version": "0.2.4",
-  "description": "React components and hooks for EvoluteSe framework",
+  "version": "0.2.5",
+  "description": "React components and hooks for building agent-powered UIs with Evolutese",
   "author": "EvoluteSe Team",
   "license": "MIT",
   "repository": {
@@ -32,7 +32,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@evolutese/runtime": "^0.2.4",
+    "@evolutese/runtime": "^0.2.5",
     "clsx": "^2.1.0",
     "lucide-react": "^0.469.0",
     "tailwind-merge": "^2.2.2"

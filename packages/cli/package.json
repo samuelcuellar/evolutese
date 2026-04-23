@@ -1,7 +1,7 @@
 {
   "name": "@evolutese/cli",
-  "version": "0.2.4",
-  "description": "EvoluteSe CLI \u2014 runtime lifecycle tooling for developers",
+  "version": "0.2.5",
+  "description": "Official CLI for Evolutese — scaffold projects, create agents, validate definitions, and run the dev server",
   "type": "module",
   "author": "EvoluteSe Team",
   "license": "MIT",
@@ -28,9 +28,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@evolutese/agent-catalog": "^0.2.4",
-    "@evolutese/runtime": "^0.2.4",
-    "@evolutese/sdk": "^0.2.4",
+    "@evolutese/agent-catalog": "^0.2.5",
+    "@evolutese/runtime": "^0.2.5",
+    "@evolutese/sdk": "^0.2.5",
     "@inquirer/prompts": "^8.4.1",
     "chalk": "^4.1.2",
     "commander": "^12.1.0",

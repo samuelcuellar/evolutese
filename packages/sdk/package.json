@@ -1,7 +1,7 @@
 {
   "name": "@evolutese/sdk",
-  "version": "0.2.4",
-  "description": "EvoluteSe Node.js SDK for seamless backend backend and agent runtime integration",
+  "version": "0.2.5",
+  "description": "Node.js SDK for building agent-powered backends with Evolutese — Express, Next.js, streaming, and agent catalog",
   "author": "EvoluteSe Team",
   "license": "MIT",
   "repository": {
@@ -43,8 +43,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@evolutese/agent-catalog": "^0.2.4",
-    "@evolutese/runtime": "^0.2.4"
+    "@evolutese/agent-catalog": "^0.2.5",
+    "@evolutese/runtime": "^0.2.5"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
