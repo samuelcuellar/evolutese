@@ -16,7 +16,7 @@ import { EvoluteseClient } from '@evolutese/sdk';
 const client = new EvoluteseClient({
   provider: 'google',   // 'openai' | 'anthropic' | 'google' | 'ollama' | 'openrouter'
   model:    'gemini-2.5-flash',
-  apiKey:   process.env.GOOGLE_API_KEY,
+  apiKey:   process.env.LLM_API_KEY,
 });
 
 await client.init(); // loads agents from ./agents/ and bootstraps the runtime
@@ -81,6 +81,43 @@ await client.stream(
 );
 ```
 
+## Environment variables
+
+`provider`, `model`, and `apiKey` can be omitted from the constructor and set via env vars instead:
+
+| Variable | Purpose |
+|----------|---------|
+| `LLM_PROVIDER` | Provider id (`openai`, `google`, `anthropic`, `ollama`, `openrouter`) |
+| `LLM_API_KEY` | API key for the configured provider |
+| `LLM_MODEL` | Model name |
+
+Constructor options take precedence over env vars.
+
+## Agent loading
+
+By default agents are loaded from `<cwd>/agents/`. Override with `agentsDir`:
+
+```typescript
+const client = new EvoluteseClient({
+  agentsDir: path.join(__dirname, '../agents'),
+  // ...
+});
+```
+
+Pass inline definitions to skip the filesystem entirely (required for Cloudflare Workers and other edge runtimes):
+
+```typescript
+import accountingYaml from './agents/accounting.yml?raw'; // bundler raw import
+
+const client = new EvoluteseClient({
+  agents: [accountingYaml],          // YAML strings
+  // agents: [{ id: 'accounting', ... }], // or parsed AgentDefinition objects
+  // ...
+});
+```
+
+When `agents` is provided, `agentsDir` is ignored.
+
 ## Connectors
 
 Register connectors at init to wire agents to real infrastructure:
@@ -88,16 +125,19 @@ Register connectors at init to wire agents to real infrastructure:
 ```typescript
 import { buildMongoConnectorFromConfig } from '@evolutese/connectors';
 
-const client = new EvoluteseClient({ provider: 'openai', model: 'gpt-4o', apiKey: process.env.OPENAI_API_KEY });
-
-await client.init({
+const client = new EvoluteseClient({
+  provider: 'openai',
+  model: 'gpt-4o',
+  apiKey: process.env.LLM_API_KEY,
   connectors: {
     mongo: await buildMongoConnectorFromConfig({
-      connectionString: process.env.MONGO_URI, // omit for in-memory fallback
+      connectionString: process.env.MONGO_URI,
       dbName: 'myapp',
     }),
   },
 });
+
+await client.init();
 ```
 
 ## Programmatic agents (no YAML)
