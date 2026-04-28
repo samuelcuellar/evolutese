@@ -34,12 +34,15 @@ function buildSystemPrompt(description?: string, outputSchema?: Record<string, a
 
 export class LLMConnector implements Connector<LLMConnectorParams> {
 
-  constructor(apiKey: string | undefined = process.env.OPENAI_API_KEY) {
+  constructor(
+    apiKey: string | undefined = process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY,
+    provider: string = process.env.LLM_PROVIDER ?? 'openai',
+  ) {
     // Configures the shared default provider. Per-request BYOK overrides are
     // resolved at execution time via context.metadata.llmConfig, so this only
     // affects requests that don't supply their own credentials.
     if (apiKey) {
-      llmService.configure('openai', { apiKey });
+      llmService.configure(provider, { apiKey });
     }
   }
 

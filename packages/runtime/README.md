@@ -37,6 +37,18 @@ await runtime.executeIntent(
 );
 ```
 
+## LLM environment variables
+
+The runtime picks up provider configuration from env vars automatically:
+
+| Variable | Purpose |
+|----------|---------|
+| `LLM_PROVIDER` | Default provider (`openai`, `google`, `anthropic`, `ollama`, `openrouter`) |
+| `LLM_API_KEY` | API key for the default provider |
+| `LLM_MODEL` | Default model name |
+
+`OPENAI_API_KEY` and `OPENAI_MODEL` are still accepted as fallbacks.
+
 ## Custom LLM configuration
 
 ```typescript

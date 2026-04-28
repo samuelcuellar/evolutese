@@ -10,7 +10,7 @@ export type ProviderConstructor = new () => LLMProvider;
 export class LLMService {
     private providers = new Map<string, LLMProvider>();
     private providerClasses = new Map<string, ProviderConstructor>();
-    private defaultProviderName = "openai";
+    private defaultProviderName = process.env.LLM_PROVIDER ?? "openai";
 
     constructor() {
         this.registerProviderClass(OpenAIProvider);
