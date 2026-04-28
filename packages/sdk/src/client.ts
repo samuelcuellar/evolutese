@@ -56,7 +56,8 @@ export class EvoluteseClient {
       for (const raw of this.options.agents) {
         const parsed = typeof raw === "string" ? parse(raw) : raw;
         const definition = validator.validate(parsed, typeof raw === "string" ? "(inline)" : `(inline:${(raw as any).id ?? "unknown"})`);
-        AgentRegistry.registerAgent(definition);
+        const agent = new BaseAgent(definition);
+        AgentRegistry.registerAgent(agent, definition);
       }
     } else {
       const localAgentsDir = this.options.agentsDir ?? path.join(process.cwd(), "agents");
