@@ -44,7 +44,8 @@
   },
   "dependencies": {
     "@evolutese/agent-catalog": "^0.2.6",
-    "@evolutese/runtime": "^0.2.6"
+    "@evolutese/runtime": "^0.2.6",
+    "yaml": "^2.8.2"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

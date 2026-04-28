@@ -128,8 +128,8 @@ export class CoreRuntime {
       // This part is the "Opinionated" layer. If the user provided all required fields, it's a no-op.
       const negotiation = await this.completeIntent(intent, agentPlugin, {
         ...llmConfig,
-        apiKey: llmConfig?.apiKey || (isEnabledEnv("INTENT_LLM_EXTRACT_ENABLED", true) ? process.env.OPENAI_API_KEY : undefined),
-        modelId: llmConfig?.modelId || process.env.OPENAI_MODEL,
+        apiKey: llmConfig?.apiKey || (isEnabledEnv("INTENT_LLM_EXTRACT_ENABLED", true) ? (process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY) : undefined),
+        modelId: llmConfig?.modelId || process.env.LLM_MODEL || process.env.OPENAI_MODEL,
       });
 
       if (negotiation.status === "incomplete") {
@@ -315,8 +315,8 @@ export class CoreRuntime {
       const llmEnabled = isEnabledEnv('INTENT_LLM_EXTRACT_ENABLED', true);
       const negotiation = await this.completeIntent(intent, agentPlugin, {
         ...context.llmConfig,
-        apiKey: context.llmConfig?.apiKey || (llmEnabled ? process.env.OPENAI_API_KEY : undefined),
-        modelId: context.llmConfig?.modelId || process.env.OPENAI_MODEL,
+        apiKey: context.llmConfig?.apiKey || (llmEnabled ? (process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY) : undefined),
+        modelId: context.llmConfig?.modelId || process.env.LLM_MODEL || process.env.OPENAI_MODEL,
       });
 
       // Handle incomplete intent

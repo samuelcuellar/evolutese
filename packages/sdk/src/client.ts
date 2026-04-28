@@ -1,5 +1,5 @@
 import { bootstrapRuntime, getCoreRuntimeInstance, setAgentResolver, type AgentResolver, type RuntimePlugin, RuntimePresenter, type ExecutionTraceEvent, type AgentDefinition } from "@evolutese/runtime";
-import { AgentRegistry, BaseAgent } from "@evolutese/agent-catalog";
+import { AgentRegistry, BaseAgent, AgentValidator } from "@evolutese/agent-catalog";
 import path from "path";
 
 export interface EvoluteseClientOptions {
@@ -10,6 +10,10 @@ export interface EvoluteseClientOptions {
   provider?: string;
   model?: string;
   plugins?: RuntimePlugin[];
+  agentsDir?: string;
+  /** Inline agent definitions (YAML strings or parsed objects). When provided,
+   *  filesystem loading is skipped — safe for environments without a filesystem. */
+  agents?: (string | AgentDefinition)[];
 }
 
 export interface ExecutePayload {
@@ -46,9 +50,20 @@ export class EvoluteseClient {
   }
 
   async init(): Promise<void> {
-    const localAgentsDir = path.join(process.cwd(), "agents");
-    AgentRegistry.configure({ agentsDir: localAgentsDir });
-    await AgentRegistry.loadFromRegistry();
+    if (this.options.agents?.length) {
+      const { parse } = await import("yaml");
+      const validator = new AgentValidator();
+      for (const raw of this.options.agents) {
+        const parsed = typeof raw === "string" ? parse(raw) : raw;
+        const definition = validator.validate(parsed, typeof raw === "string" ? "(inline)" : `(inline:${(raw as any).id ?? "unknown"})`);
+        const agent = new BaseAgent(definition);
+        AgentRegistry.registerAgent(agent, definition);
+      }
+    } else {
+      const localAgentsDir = this.options.agentsDir ?? path.join(process.cwd(), "agents");
+      AgentRegistry.configure({ agentsDir: localAgentsDir });
+      await AgentRegistry.loadFromRegistry();
+    }
 
     setAgentResolver(AgentRegistry as unknown as AgentResolver);
     await bootstrapRuntime({
@@ -153,7 +168,16 @@ export class EvoluteseClient {
     try {
       execution = await runtime.executeIntent(
         { agentId, intentId: actionId, actionId, input: payload.values || {} },
-        { tenantId: payload.tenant_id, parentExecutionId: payload.parentExecutionId, onEvent }
+        {
+          tenantId: payload.tenant_id,
+          parentExecutionId: payload.parentExecutionId,
+          onEvent,
+          llmConfig: {
+            apiKey: this.options.apiKey,
+            providerId: this.options.provider,
+            modelId: this.options.model,
+          },
+        }
       );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
