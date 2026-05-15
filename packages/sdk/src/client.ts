@@ -1,4 +1,4 @@
-import { bootstrapRuntime, getCoreRuntimeInstance, setAgentResolver, type AgentResolver, type RuntimePlugin, RuntimePresenter, type ExecutionTraceEvent, type AgentDefinition } from "@evolutese/runtime";
+import { bootstrapRuntime, getCoreRuntimeInstance, setAgentResolver, threadManager, type AgentResolver, type RuntimePlugin, RuntimePresenter, type ExecutionTraceEvent, type AgentDefinition } from "@evolutese/runtime";
 import { AgentRegistry, BaseAgent, AgentValidator } from "@evolutese/agent-catalog";
 import path from "path";
 
@@ -31,6 +31,8 @@ export interface ExecutionResult {
   status: string;
   /** Set when the runtime needs clarification from the user before executing */
   question?: string;
+  /** The thread ID for persistent conversations */
+  threadId?: string;
   view?: {
     intent?: string;
     preferredView?: string;
@@ -84,6 +86,11 @@ export class EvoluteseClient {
     onEvent: (event: ExecutionTraceEvent) => void
   ): Promise<ExecutionResult> {
     return this._execute(payload, onEvent);
+  }
+
+  /** Removes a thread from in-memory state so a cleared chat starts truly fresh. */
+  clearThread(threadId: string): void {
+    threadManager.deleteThread(threadId);
   }
 
   /**
@@ -249,6 +256,7 @@ export class EvoluteseClient {
       status: responseData?.status ?? "unknown",
       view: responseData?.view,
       question: responseData?.question,
+      threadId: responseData?.threadId,
     };
   }
 }
