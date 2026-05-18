@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/cli",
-  "version": "0.2.7",
+  "version": "0.3.0",
   "description": "Official CLI for Evolutese — scaffold projects, create agents, validate definitions, and run the dev server",
   "type": "module",
   "author": "EvoluteSe Team",
@@ -28,9 +28,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@evolutese/agent-catalog": "^0.2.7",
-    "@evolutese/runtime": "^0.2.7",
-    "@evolutese/sdk": "^0.2.7",
+    "@evolutese/agent-catalog": "^0.3.0",
+    "@evolutese/runtime": "^0.3.0",
+    "@evolutese/sdk": "^0.3.0",
     "@inquirer/prompts": "^8.4.1",
     "chalk": "^4.1.2",
     "commander": "^12.1.0",
