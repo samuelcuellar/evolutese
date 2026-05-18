@@ -1,5 +1,15 @@
 # @evolutese/sdk
 
+## 0.3.0
+
+### Minor Changes
+
+- `EvoluteseClient`: add `clearThread(threadId)` — deletes a conversation thread via `threadManager.deleteThread()`, enabling clients to reset session state.
+- `ExecutionResult`: add `threadId` field — free-text responses now surface the thread ID so callers can pass it back for continued conversations.
+- Updated dependencies:
+  - @evolutese/runtime@0.3.0
+  - @evolutese/agent-catalog@0.3.0
+
 ## 0.2.7
 
 ### Patch Changes

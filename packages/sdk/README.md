@@ -70,6 +70,25 @@ export const POST = createNextRoute(client);      // SSE via Web Streams
 // export const POST = createNextRestRoute(client); // REST JSON
 ```
 
+## Thread management
+
+Free-text responses include a `threadId` in the result. Pass it back to continue the same conversation, or call `clearThread` to reset it:
+
+```typescript
+const result = await client.execute({ tenant_id: 'acme', text: 'List all tasks' });
+// result.threadId — persist this to continue the conversation
+
+// Continue a thread
+const next = await client.execute({
+  tenant_id: 'acme',
+  text: 'Mark the first one as done',
+  threadId: result.threadId,
+});
+
+// Reset a thread
+await client.clearThread(result.threadId);
+```
+
 ## Streaming
 
 ```typescript

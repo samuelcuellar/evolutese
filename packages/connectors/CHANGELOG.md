@@ -1,5 +1,12 @@
 # @evolutese/connectors
 
+## 0.3.0
+
+### Patch Changes
+
+- Updated dependencies:
+  - @evolutese/runtime@0.3.0
+
 ## 0.2.7
 
 ### Patch Changes

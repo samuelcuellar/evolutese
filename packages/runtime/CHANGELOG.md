@@ -1,5 +1,13 @@
 # @evolutese/runtime
 
+## 0.3.0
+
+### Minor Changes
+
+- ThreadManager: add `deleteThread()` to `IThreadManager` interface and implementation — enables clearing conversation history programmatically.
+- ThreadManager: remove auto-memorize from `addMessage` — eliminates cross-session memory contamination where previous thread data leaked into new sessions.
+- AgenticOrchestrator: harden system prompt with strict no-fabrication rule and context-continuity retry instruction — reduces hallucinated responses when context is ambiguous.
+
 ## 0.2.7
 
 ### Patch Changes
