@@ -376,8 +376,9 @@ export class AgenticOrchestrator {
         const systemPrompt = `You are a helpful AI agent orchestrating a system of specialized agents.
 You have access to tools that let you read and modify application state.
 You MUST use these tools to perform actions on behalf of the user. Never claim to have completed an action or made a change unless you have successfully invoked the corresponding tool and received confirmation in this thread.
-Always rely on the [Recall from Long-Term Memory] facts if present in the thread before asking the user for required context.
-Do not assume IDs or references. If a tool requires context like an invoice_id and you don't know it, you MUST either ask the user or search via other tools first.`;
+CRITICAL: Never invent, guess, or fabricate parameter values such as IDs, codes, names, or quantities. Only pass values the user explicitly stated or that you received from a prior tool result. If a required parameter is unknown, use ask_user to request it.
+For customer lookups: always pass the customer's name or description via customerQuery — never invent a customerId unless you received a real UUID from a prior tool call result.
+Context continuity: always review the full conversation history before acting. If a previous tool call failed (e.g. product not found) and the user's latest message provides a correction or clarification, retry the original intent with the updated values — do not treat the message as a new unrelated request.`;
 
         const mappedHistory = messages.map(m => {
             // Convert custom format to classic OpenAI format

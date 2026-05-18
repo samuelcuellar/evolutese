@@ -109,16 +109,53 @@ Center content area. Renders the right view type — table, form, or document �
 
 ### `CommandPanel`
 
-Chat input + message history + streaming execution trace.
+Chat input + message history + streaming execution trace. Supports rich `SuggestionCard` items (icon, description, accentColor), an `onClear` prop, and configurable title, header icon, placeholder, and button labels.
 
 ```tsx
 <CommandPanel
   messages={messages}
   onCommand={(text) => execute({ text, tenant_id: 'default' })}
+  onClear={() => clearThread(threadId)}
   isLoading={isPending}
   width={384}
 />
 ```
+
+### `AgentPanel`
+
+Drawer or fullscreen chat panel — an alternative to `CommandPanel` with a more opinionated layout. Slides in from the right in `drawer` mode or fills its container in `fullscreen` mode.
+
+```tsx
+import { AgentPanel, type AgentPanelMessage } from '@evolutese/react';
+
+const messages: AgentPanelMessage[] = [
+  { type: 'system', text: 'Welcome! How can I help?' },
+  { type: 'user', text: 'List all invoices' },
+  { type: 'agent', text: 'Here are your invoices…', streaming: false },
+];
+
+<AgentPanel
+  mode="drawer"
+  open={panelOpen}
+  onClose={() => setPanelOpen(false)}
+  context={[{ label: 'Tenant: acme', active: true }]}
+  messages={messages}
+  suggestions={['Create invoice', 'List customers']}
+  onSend={(text) => execute({ text, tenant_id: 'default' })}
+  isLoading={isPending}
+  modelLabel="gemini"
+/>
+```
+
+#### Message types
+
+| type | Fields | Rendered as |
+|------|--------|------------|
+| `system` | `text` | Muted system note |
+| `user` | `text` | Right-aligned user bubble |
+| `agent` | `text`, `html?`, `streaming?`, `formLink?` | Left-aligned agent bubble |
+| `tool` | `name`, `args?` | Compact tool-call badge |
+| `result` | `text`, `ok?` | Success/error result line |
 
 ---
 
@@ -127,7 +164,7 @@ Chat input + message history + streaming execution trace.
 The three components are designed to compose into a standard agent UI:
 
 ```tsx
-import { EvoluteseProvider, AgentBar, DynamicViewSlot, CommandPanel } from '@evolutese/react';
+import { EvoluteseProvider, AgentBar, DynamicViewSlot, CommandPanel, AgentPanel } from '@evolutese/react';
 
 export default function Layout() {
   return (

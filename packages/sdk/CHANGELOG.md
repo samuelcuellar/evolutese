@@ -1,5 +1,31 @@
 # @evolutese/sdk
 
+## 0.3.0
+
+### Minor Changes
+
+- `EvoluteseClient`: add `clearThread(threadId)` — deletes a conversation thread via `threadManager.deleteThread()`, enabling clients to reset session state.
+- `ExecutionResult`: add `threadId` field — free-text responses now surface the thread ID so callers can pass it back for continued conversations.
+- Updated dependencies:
+  - @evolutese/runtime@0.3.0
+  - @evolutese/agent-catalog@0.3.0
+
+## 0.2.7
+
+### Patch Changes
+
+- 3d3b5b5: Fix LLM provider configuration to respect `LLM_PROVIDER`, `LLM_API_KEY`, and `LLM_MODEL` env vars.
+  - `LLMService`: `defaultProviderName` now reads `LLM_PROVIDER` (falls back to `openai`)
+  - `LLMConnector`: constructor reads `LLM_API_KEY` / `LLM_PROVIDER` instead of hardcoded `OPENAI_API_KEY`
+  - `CoreRuntime`: fallback API key and model now prefer `LLM_*` vars over `OPENAI_*`
+  - `EvoluteseClient._executeIntent`: propagates `llmConfig` to `runtime.executeIntent` (was silently dropped, causing "OpenAIProvider not configured" errors when using non-OpenAI providers via intent execution)
+  - `EvoluteseClient`: new `agentsDir` option to configure agents directory path
+  - `EvoluteseClient`: new `agents` option to pass inline YAML strings or parsed `AgentDefinition` objects, enabling use in environments without a filesystem (e.g. Cloudflare Workers)
+
+- Updated dependencies [3d3b5b5]
+  - @evolutese/runtime@0.2.7
+  - @evolutese/agent-catalog@0.2.7
+
 ## 0.2.6
 
 ### Patch Changes

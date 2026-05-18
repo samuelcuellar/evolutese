@@ -58,6 +58,23 @@ import { llmService } from '@evolutese/runtime';
 llmService.configure('ollama', { baseURL: 'http://192.168.1.5:11434/v1', model: 'llama3.2' });
 ```
 
+## Thread management
+
+```typescript
+import { threadManager } from '@evolutese/runtime';
+
+// Delete a thread and all its messages
+await threadManager.deleteThread('thread-id-123');
+```
+
+`threadManager` implements `IThreadManager`:
+
+| Method | Description |
+|--------|-------------|
+| `addMessage(threadId, message)` | Append a message to a thread |
+| `getThread(threadId)` | Retrieve a thread by ID |
+| `deleteThread(threadId)` | Delete a thread and its history |
+
 ## Pluggable interfaces
 
 | Interface | Purpose |

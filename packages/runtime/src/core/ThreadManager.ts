@@ -22,6 +22,11 @@ export interface IThreadManager {
      * Extracts a fact to long-term memory
      */
     memorizeFact(threadId: string, fact: string): Promise<void>;
+
+    /**
+     * Removes a thread and its associated messages from memory
+     */
+    deleteThread(threadId: string): void;
 }
 
 export class InMemoryThreadManager implements IThreadManager {
@@ -62,12 +67,6 @@ export class InMemoryThreadManager implements IThreadManager {
 
         thread.messages.push(message);
         thread.updatedAt = new Date().toISOString();
-
-        // Auto-memorize relevant user assertions (Background Task)
-        if (message.role === "user" && message.content && message.content.length > 20) {
-            // Fire and forget fact extraction for demonstration
-            this.memorizeFact(threadId, message.content).catch(e => logger.error(`[ThreadManager] Failed to memorize fact: ${e}`));
-        }
 
         return message;
     }
@@ -110,6 +109,11 @@ export class InMemoryThreadManager implements IThreadManager {
         if (!thread) return;
 
         await this.memoryStore.store(thread.tenantId, thread.userId, fact, { sourceThread: threadId });
+    }
+
+    deleteThread(threadId: string): void {
+        this.threads.delete(threadId);
+        logger.debug(`[ThreadManager] Deleted thread: ${threadId}`);
     }
 }
 

@@ -1,5 +1,21 @@
 # @evolutese/react
 
+## 0.3.0
+
+### Minor Changes
+
+- **New component `AgentPanel`** — drawer/fullscreen chat panel alternative to `CommandPanel`. Supports `mode`, `open/onClose`, context chips, message types (`system`, `agent`, `user`, `tool`, `result`), quick-action suggestions, `isLoading` indicator, and a configurable `modelLabel`. Ships with full TypeScript declarations.
+- `CommandPanel`: add `SuggestionCard` type (icon, description, accentColor), `onClear` prop, configurable `title`, `headerIcon`, `placeholder`, and labels. Auto-scrolls on new messages. Trace linger extended from 1.5 s → 3 s. Icons migrated to lucide-react `Send` + `Loader2`.
+- Updated dependencies:
+  - @evolutese/runtime@0.3.0
+
+## 0.2.7
+
+### Patch Changes
+
+- Updated dependencies [3d3b5b5]
+  - @evolutese/runtime@0.2.7
+
 ## 0.2.6
 
 ### Patch Changes

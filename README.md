@@ -130,7 +130,7 @@ const client = new EvoluteseClient({ provider: 'ollama', model: 'gemma3' });
 | [`@evolutese/runtime`](./packages/runtime) | Core execution engine — graph executor, LLM service, memory, checkpointing |
 | [`@evolutese/agent-catalog`](./packages/agent-catalog) | YAML agent registry and loader — 7 ready-to-use blueprints included |
 | [`@evolutese/sdk`](./packages/sdk) | Express / Next.js integration, `EvoluteseClient`, programmatic agent API |
-| [`@evolutese/react`](./packages/react) | React components and hooks (`useAgent`, `AgentBar`, `DynamicViewSlot`) |
+| [`@evolutese/react`](./packages/react) | React components and hooks (`useAgent`, `AgentBar`, `AgentPanel`, `CommandPanel`, `DynamicViewSlot`) |
 | [`@evolutese/connectors`](./packages/connectors) | Built-in connectors — MongoDB (+ in-memory fallback), SMTP mail |
 | [`@evolutese/cli`](./packages/cli) | `evolutese init`, `agent new`, `validate`, `dev`, `doctor` |
 
