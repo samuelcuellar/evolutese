@@ -30,6 +30,14 @@ const PANEL_CSS = `
   border:none;border-radius:6px;font-size:15px;font-weight:700;
   transition:background .15s,color .15s;
 }
+._ap_mic{
+  width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  border:none;border-radius:6px;font-size:14px;background:none;
+  transition:color .15s,background .15s;cursor:pointer;
+}
+._ap_mic:hover{background:var(--surface3,#242424)}
+@keyframes _ap_pulse{0%,100%{opacity:1}50%{opacity:.4}}
+._ap_mic_listening{animation:_ap_pulse .9s ease-in-out infinite;color:var(--red,#ff5f57)!important}
 ._ap_wrap:focus-within{border-color:var(--accent,#4a9eff)!important}
 ._ap_form_link{
   display:flex;align-items:center;justify-content:space-between;
@@ -255,6 +263,8 @@ export default function AgentPanel({
   modelLabel = "ai",
   placeholder = "Escribí un mensaje…",
   closeShortcutHint = "Ctrl+/",
+  micState = "unsupported",
+  onMicClick,
 }) {
   const [input, setInput] = useState("");
   const textareaRef = useRef(null);
@@ -525,6 +535,16 @@ export default function AgentPanel({
               scrollbarWidth: "none",
             }}
           />
+          {micState !== "unsupported" && (
+            <button
+              className={`_ap_mic${micState === "listening" ? " _ap_mic_listening" : ""}`}
+              onClick={onMicClick}
+              aria-label={micState === "listening" ? "Detener grabación" : "Hablar"}
+              style={{ color: micState === "listening" ? "var(--red,#ff5f57)" : "var(--text-dim,#888)" }}
+            >
+              {micState === "listening" ? "⏹" : "🎙"}
+            </button>
+          )}
           <button
             className="_ap_send"
             onClick={handleSend}

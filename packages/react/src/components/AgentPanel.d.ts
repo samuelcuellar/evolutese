@@ -40,6 +40,10 @@ export type AgentPanelProps = {
   placeholder?: string;
   /** Close shortcut label shown in the input hint. Default: `"Ctrl+/"`. */
   closeShortcutHint?: string;
+  /** Voice input state. `"listening"` shows animated mic indicator. */
+  micState?: "idle" | "listening" | "unsupported";
+  /** Called when the user clicks the mic button. */
+  onMicClick?: () => void;
 };
 
 declare function AgentPanel(props: AgentPanelProps): JSX.Element;
