@@ -9,6 +9,8 @@ export type LLMContext = {
   openaiApiKey?: string;
   /** @deprecated Use modelId */
   openaiModel?: string;
+  /** Extra instructions appended to the orchestrator's base system prompt. */
+  systemPromptSuffix?: string;
 };
 
 /**

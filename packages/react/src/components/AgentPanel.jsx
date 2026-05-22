@@ -38,6 +38,8 @@ const PANEL_CSS = `
 ._ap_mic:hover{background:var(--surface3,#242424)}
 @keyframes _ap_pulse{0%,100%{opacity:1}50%{opacity:.4}}
 ._ap_mic_listening{animation:_ap_pulse .9s ease-in-out infinite;color:var(--red,#ff5f57)!important}
+@keyframes _ap_speak{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.3;filter:none}}
+._ap_speaking{animation:_ap_speak 1.6s ease-in-out infinite}
 ._ap_wrap:focus-within{border-color:var(--accent,#4a9eff)!important}
 ._ap_form_link{
   display:flex;align-items:center;justify-content:space-between;
@@ -265,6 +267,8 @@ export default function AgentPanel({
   closeShortcutHint = "Ctrl+/",
   micState = "unsupported",
   onMicClick,
+  voiceLevel = "basic",
+  isSpeaking = false,
 }) {
   const [input, setInput] = useState("");
   const textareaRef = useRef(null);
@@ -350,6 +354,37 @@ export default function AgentPanel({
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {/* TTS indicator — bot speaking SVG */}
+          <span
+            title={voiceLevel === "premium" ? "ElevenLabs TTS — voz neural activa" : "Voz del sistema — ElevenLabs no configurado"}
+            className={isSpeaking ? "_ap_speaking" : ""}
+            style={{ display: "flex", alignItems: "center" }}
+          >
+          <svg
+            width="14" height="14" viewBox="0 0 16 16" fill="none"
+            style={{
+              display: "block",
+              opacity: voiceLevel === "premium" ? 1 : 0.25,
+              color: voiceLevel === "premium" ? "var(--purple,#a78bfa)" : "var(--text-dim,#888)",
+              flexShrink: 0,
+            }}
+          >
+            {/* antennas — symmetrical, same angle outward */}
+            <line x1="4.5" y1="3" x2="3.5" y2="1.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="3.5" cy="1.2" r="0.8" fill="currentColor" />
+            <line x1="7.5" y1="3" x2="8.5" y2="1.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="8.5" cy="1.2" r="0.8" fill="currentColor" />
+            {/* bot head */}
+            <rect x="2" y="3" width="9" height="8" rx="2" stroke="currentColor" strokeWidth="1.2" />
+            {/* eyes */}
+            <circle cx="5" cy="7" r="1" fill="currentColor" />
+            <circle cx="8" cy="7" r="1" fill="currentColor" />
+            {/* sound waves */}
+            <path d="M12.5 5.5 C13.5 6.5 13.5 8.5 12.5 9.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M14 4.5 C15.5 6 15.5 9 14 10.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          </svg>
+          </span>
+
           {/* Model + live dot */}
           <div style={{
             display: "flex", alignItems: "center", gap: 6,
@@ -369,7 +404,7 @@ export default function AgentPanel({
           </div>
 
           {onClose && (
-            <button className="_ap_close" onClick={onClose} aria-label="Close">
+            <button className="_ap_close" onClick={onClose} aria-label="Cerrar" title="Cerrar (Ctrl+/)">
               ✕
             </button>
           )}
@@ -539,7 +574,8 @@ export default function AgentPanel({
             <button
               className={`_ap_mic${micState === "listening" ? " _ap_mic_listening" : ""}`}
               onClick={onMicClick}
-              aria-label={micState === "listening" ? "Detener grabación" : "Hablar"}
+              aria-label={micState === "listening" ? "Detener grabación" : "Hablar con el asistente"}
+              title={micState === "listening" ? "Grabando… (clic para detener)" : "Hablar con el asistente"}
               style={{ color: micState === "listening" ? "var(--red,#ff5f57)" : "var(--text-dim,#888)" }}
             >
               {micState === "listening" ? "⏹" : "🎙"}

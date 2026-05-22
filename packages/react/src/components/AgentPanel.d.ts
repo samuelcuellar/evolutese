@@ -44,6 +44,8 @@ export type AgentPanelProps = {
   micState?: "idle" | "listening" | "unsupported";
   /** Called when the user clicks the mic button. */
   onMicClick?: () => void;
+  /** Voice quality indicator shown in the header. Default: `"basic"`. */
+  voiceLevel?: "basic" | "premium";
 };
 
 declare function AgentPanel(props: AgentPanelProps): JSX.Element;
