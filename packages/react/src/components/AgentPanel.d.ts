@@ -40,6 +40,14 @@ export type AgentPanelProps = {
   placeholder?: string;
   /** Close shortcut label shown in the input hint. Default: `"Ctrl+/"`. */
   closeShortcutHint?: string;
+  /** Voice input state. `"listening"` shows animated mic indicator. */
+  micState?: "idle" | "listening" | "unsupported";
+  /** Called when the user clicks the mic button. */
+  onMicClick?: () => void;
+  /** Voice quality indicator shown in the header. Default: `"basic"`. */
+  voiceLevel?: "basic" | "premium";
+  /** When `true`, the TTS bot icon pulses to indicate the agent is speaking. */
+  isSpeaking?: boolean;
 };
 
 declare function AgentPanel(props: AgentPanelProps): JSX.Element;

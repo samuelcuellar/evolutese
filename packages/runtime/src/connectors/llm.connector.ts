@@ -80,10 +80,9 @@ export class LLMConnector implements Connector<LLMConnectorParams> {
       model
     };
 
-    logger.info("[LLMConnector] Executing LLM intent via Service", {
+    logger.debug("[LLMConnector] Executing LLM intent via Service", {
       model,
       hasSchema: Boolean(outputSchema),
-      context,
     });
 
     try {
