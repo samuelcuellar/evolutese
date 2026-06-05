@@ -1,5 +1,16 @@
 # @evolutese/agent-catalog
 
+## 1.0.0
+
+### Minor Changes
+
+- 3ff9a12: feat: AgentPanel speaking animation, mic props, orchestrator context retention, systemPromptSuffix
+
+### Patch Changes
+
+- Updated dependencies [3ff9a12]
+  - @evolutese/runtime@1.0.0
+
 ## 0.3.1
 
 ### Patch Changes

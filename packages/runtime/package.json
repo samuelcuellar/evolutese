@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/runtime",
-  "version": "0.3.1",
+  "version": "1.0.0",
   "description": "Core agent execution engine for the Evolutese platform — graph executor, LLM routing, memory, and checkpointing",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
