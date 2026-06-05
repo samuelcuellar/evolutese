@@ -1,5 +1,13 @@
 # @evolutese/react
 
+## 0.3.1
+
+### Patch Changes
+
+- 4f5aaad: fix: GoogleProvider empty response + reduce log verbosity
+- Updated dependencies [4f5aaad]
+  - @evolutese/runtime@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes

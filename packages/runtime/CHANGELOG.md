@@ -1,5 +1,11 @@
 # @evolutese/runtime
 
+## 0.3.1
+
+### Patch Changes
+
+- 4f5aaad: fix: GoogleProvider empty response + reduce log verbosity
+
 ## 0.3.0
 
 ### Minor Changes
