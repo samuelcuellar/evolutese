@@ -34,9 +34,7 @@ class ConsoleLogger implements Logger {
   }
 
   debug(message: string, meta?: LogMeta): void {
-    // FORCE DEBUG for user request
-    // eslint-disable-next-line no-constant-condition
-    if (true || typeof process !== 'undefined' && (process.env?.NODE_ENV === 'development' || process.env?.DEBUG)) {
+    if (typeof process !== 'undefined' && process.env?.DEBUG) {
       console.debug(this.formatMessage('debug', message, meta));
     }
   }
