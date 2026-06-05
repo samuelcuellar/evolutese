@@ -1,4 +1,5 @@
-export { default as logger, log } from "../logger";
+export { default as logger, log, getLogger, setLoggerFactory } from "../logger";
+export type { Logger, LogMeta, LoggerFactory } from "../logger";
 
 export * from "../types/agent.types";
 export * from "../schema";

@@ -14,6 +14,9 @@ export interface EvoluteseClientOptions {
   /** Inline agent definitions (YAML strings or parsed objects). When provided,
    *  filesystem loading is skipped — safe for environments without a filesystem. */
   agents?: (string | AgentDefinition)[];
+  /** Extra instructions appended to the orchestrator's base system prompt.
+   *  Use this to add domain-specific context without overriding the SDK defaults. */
+  systemPromptSuffix?: string;
 }
 
 export interface ExecutePayload {
@@ -183,6 +186,7 @@ export class EvoluteseClient {
             apiKey: this.options.apiKey,
             providerId: this.options.provider,
             modelId: this.options.model,
+            systemPromptSuffix: this.options.systemPromptSuffix,
           },
         }
       );
@@ -246,6 +250,7 @@ export class EvoluteseClient {
           apiKey: this.options.apiKey,
           providerId: this.options.provider,
           modelId: this.options.model,
+          systemPromptSuffix: this.options.systemPromptSuffix,
         },
         onEvent,
       }

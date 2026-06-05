@@ -37,8 +37,8 @@ export class AgentLoader {
       const raw = await fs.readFile(registryPath, "utf-8");
       return JSON.parse(raw);
     } catch (error) {
-      logger.warn(
-        `[AgentLoader] Unable to read registry file at ${registryPath}. Falling back to directory scan.`,
+      logger.debug(
+        `[AgentLoader] No registry.json found, scanning directory.`,
         error instanceof Error ? { message: error.message } : undefined
       );
       return this.scanDirectory(agentsDir);
