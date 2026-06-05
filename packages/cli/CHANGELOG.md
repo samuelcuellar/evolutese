@@ -1,5 +1,14 @@
 # @evolutese/cli
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [4f5aaad]
+  - @evolutese/runtime@0.3.1
+  - @evolutese/agent-catalog@0.3.1
+  - @evolutese/sdk@0.3.1
+
 ## 0.3.0
 
 ### Patch Changes

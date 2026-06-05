@@ -22,7 +22,11 @@ class ConsoleLogger implements Logger {
   info(message: string, meta?: LogMeta)  { console.log(this.fmt('info', message, meta)); }
   warn(message: string, meta?: LogMeta)  { console.warn(this.fmt('warn', message, meta)); }
   error(message: string, meta?: LogMeta) { console.error(this.fmt('error', message, meta)); }
-  debug(message: string, meta?: LogMeta) { console.debug(this.fmt('debug', message, meta)); }
+  debug(message: string, meta?: LogMeta) {
+    if (typeof process !== 'undefined' && process.env?.DEBUG) {
+      console.debug(this.fmt('debug', message, meta));
+    }
+  }
 }
 
 // ── Injectable factory (SLF4J-style binding) ──────────────────────────────────

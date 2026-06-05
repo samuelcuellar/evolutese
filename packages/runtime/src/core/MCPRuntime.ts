@@ -106,9 +106,9 @@ export class MCPRuntime {
       connector = this.getConnector(connectorName);
     }
 
-    logger.info(
+    logger.debug(
       `[MCPRuntime] Executing action via connector '${connectorName}'`,
-      context ? { context } : undefined
+      context ? { agent: context.agent, action: context.action, intent: context.intent } : undefined
     );
 
     try {

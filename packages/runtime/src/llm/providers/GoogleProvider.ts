@@ -112,6 +112,17 @@ export class GoogleProvider implements LLMProvider {
                 }
             })) : undefined;
 
+            // Detect empty response (no text, no function calls) — usually a safety block or
+            // model confusion on first turn. Throw so the caller gets a real error rather than
+            // silently returning null content that disappears in the chat.
+            if (!content && !tool_calls) {
+                const blockReason = (response as any)?.promptFeedback?.blockReason;
+                throw new Error(blockReason
+                    ? `Gemini blocked the response (${blockReason})`
+                    : "Gemini returned an empty response (no text and no function calls)"
+                );
+            }
+
             return {
                 content,
                 tool_calls: tool_calls as any,

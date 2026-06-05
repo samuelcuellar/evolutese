@@ -46,6 +46,8 @@ export type AgentPanelProps = {
   onMicClick?: () => void;
   /** Voice quality indicator shown in the header. Default: `"basic"`. */
   voiceLevel?: "basic" | "premium";
+  /** When `true`, the TTS bot icon pulses to indicate the agent is speaking. */
+  isSpeaking?: boolean;
 };
 
 declare function AgentPanel(props: AgentPanelProps): JSX.Element;
