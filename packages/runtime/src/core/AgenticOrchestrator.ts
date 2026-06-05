@@ -373,12 +373,17 @@ export class AgenticOrchestrator {
 
         const client = LLMService.createFromConfig(providerId, { apiKey, model });
 
-        const systemPrompt = `You are a helpful AI agent orchestrating a system of specialized agents.
+        const basePrompt = `You are a helpful AI agent orchestrating a system of specialized agents.
 You have access to tools that let you read and modify application state.
 You MUST use these tools to perform actions on behalf of the user. Never claim to have completed an action or made a change unless you have successfully invoked the corresponding tool and received confirmation in this thread.
 CRITICAL: Never invent, guess, or fabricate parameter values such as IDs, codes, names, or quantities. Only pass values the user explicitly stated or that you received from a prior tool result. If a required parameter is unknown, use ask_user to request it.
-For customer lookups: always pass the customer's name or description via customerQuery — never invent a customerId unless you received a real UUID from a prior tool call result.
-Context continuity: always review the full conversation history before acting. If a previous tool call failed (e.g. product not found) and the user's latest message provides a correction or clarification, retry the original intent with the updated values — do not treat the message as a new unrelated request.`;
+Context continuity: scan the ENTIRE conversation history before building any tool call. A value mentioned by the user in turn 1 is just as valid as one in the latest turn — combine information from all turns into a single tool call. Never ask the user for a value they already provided in any earlier message.
+Act immediately: call the appropriate tool in the same response turn where you decide to act. Do not produce an intermediate text turn describing what you are about to do.`;
+
+        const systemPrompt = llmConfig?.systemPromptSuffix
+            ? `${basePrompt}\n\n${llmConfig.systemPromptSuffix}`
+            : basePrompt;
+
 
         const mappedHistory = messages.map(m => {
             // Convert custom format to classic OpenAI format
