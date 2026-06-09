@@ -89,12 +89,20 @@ export class GoogleProvider implements LLMProvider {
                 mappedHistory.push({ role: 'user', parts: [{ text: prompt }] });
             }
 
+            // gemini-2.5-* enables thinking by default which conflicts with function calling
+            // and produces empty responses. Disable thinking when tools are present.
+            const isThinkingModel = finalModel.includes("2.5");
+            const generationConfig: Record<string, any> = {
+                temperature: temperature ?? 0.7,
+                maxOutputTokens: maxTokens,
+            };
+            if (isThinkingModel && geminiTools) {
+                generationConfig.thinkingConfig = { thinkingBudget: 0 };
+            }
+
             const result = await genModel.generateContent({
                 contents: mappedHistory,
-                generationConfig: {
-                    temperature: temperature ?? 0.7,
-                    maxOutputTokens: maxTokens,
-                }
+                generationConfig,
             });
 
             const response = await result.response;
@@ -115,8 +123,9 @@ export class GoogleProvider implements LLMProvider {
 
             if (!content && !tool_calls) {
                 const blockReason = (response as any)?.promptFeedback?.blockReason;
-                const finishReason = (response as any)?.candidates?.[0]?.finishReason;
-                const safetyRatings = (response as any)?.candidates?.[0]?.safetyRatings;
+                const candidate = (response as any)?.candidates?.[0];
+                const finishReason = candidate?.finishReason;
+                const safetyRatings = candidate?.safetyRatings;
                 logger.error("[GoogleProvider] Empty response details", {
                     blockReason,
                     finishReason,
