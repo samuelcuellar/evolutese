@@ -394,7 +394,7 @@ export class ExecutionEngine {
         agentId,
         stepId: intentId,
         message: `Decision finalized`,
-        data: llmResult,
+        data: { type: "llm_intent", output: llmResult },
         timestamp: new Date().toISOString()
       });
     }
