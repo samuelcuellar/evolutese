@@ -1,5 +1,11 @@
 # @evolutese/runtime
 
+## 1.0.1
+
+### Patch Changes
+
+- 636b091: Fix GoogleProvider empty response error: log finishReason and safetyRatings for diagnosis, surface text() errors instead of silencing them, and serialize Error objects correctly in catch block.
+
 ## 1.0.0
 
 ### Minor Changes

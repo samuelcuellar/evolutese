@@ -1,5 +1,13 @@
 # @evolutese/sdk
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [636b091]
+  - @evolutese/runtime@1.0.1
+  - @evolutese/agent-catalog@1.0.1
+
 ## 1.0.0
 
 ### Minor Changes
