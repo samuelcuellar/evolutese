@@ -100,7 +100,8 @@ export class GoogleProvider implements LLMProvider {
             const response = await result.response;
 
             let content = null;
-            try { content = response.text() || null; } catch (_e) { /* ignore if text() throws */ }
+            let textError: unknown = null;
+            try { content = response.text() || null; } catch (e) { textError = e; }
 
             const functionCalls = response.functionCalls();
             const tool_calls = functionCalls && functionCalls.length > 0 ? functionCalls.map(fc => ({
@@ -112,14 +113,22 @@ export class GoogleProvider implements LLMProvider {
                 }
             })) : undefined;
 
-            // Detect empty response (no text, no function calls) — usually a safety block or
-            // model confusion on first turn. Throw so the caller gets a real error rather than
-            // silently returning null content that disappears in the chat.
             if (!content && !tool_calls) {
                 const blockReason = (response as any)?.promptFeedback?.blockReason;
+                const finishReason = (response as any)?.candidates?.[0]?.finishReason;
+                const safetyRatings = (response as any)?.candidates?.[0]?.safetyRatings;
+                logger.error("[GoogleProvider] Empty response details", {
+                    blockReason,
+                    finishReason,
+                    safetyRatings,
+                    textError: textError instanceof Error ? textError.message : String(textError),
+                    model: finalModel,
+                });
                 throw new Error(blockReason
                     ? `Gemini blocked the response (${blockReason})`
-                    : "Gemini returned an empty response (no text and no function calls)"
+                    : finishReason && finishReason !== "STOP"
+                        ? `Gemini returned empty response (finishReason=${finishReason})`
+                        : "Gemini returned an empty response (no text and no function calls)"
                 );
             }
 
@@ -135,7 +144,9 @@ export class GoogleProvider implements LLMProvider {
             };
 
         } catch (error) {
-            logger.error("[GoogleProvider] Generation failed", { error });
+            logger.error("[GoogleProvider] Generation failed", {
+                error: error instanceof Error ? { message: error.message, name: error.name } : error
+            });
             throw error;
         }
     }
