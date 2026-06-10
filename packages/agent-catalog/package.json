@@ -1,6 +1,6 @@
 {
   "name": "@evolutese/agent-catalog",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "YAML agent registry and loader for Evolutese — includes 7 ready-to-use blueprints",
   "author": "EvoluteSe Team",
   "license": "MIT",
@@ -35,7 +35,7 @@
     "validate": "ts-node scripts/validate-agent.ts"
   },
   "dependencies": {
-    "@evolutese/runtime": "^1.0.1",
+    "@evolutese/runtime": "^1.0.2",
     "yaml": "^2.8.2"
   },
   "devDependencies": {

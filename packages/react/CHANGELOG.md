@@ -1,5 +1,12 @@
 # @evolutese/react
 
+## 1.0.2
+
+### Patch Changes
+
+- Updated dependencies [b8f512c]
+  - @evolutese/runtime@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes
