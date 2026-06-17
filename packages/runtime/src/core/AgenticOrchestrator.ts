@@ -218,6 +218,7 @@ export class AgenticOrchestrator {
                 tool_calls: llmResponse.tool_calls
             });
 
+            let formFillResult: any = null;
             for (const toolCall of llmResponse.tool_calls) {
                 try {
                     const execResponse = await this.executeToolCall(toolCall, threadId, tenantId, onEvent, llmConfig);
@@ -232,6 +233,20 @@ export class AgenticOrchestrator {
                         tool_call_id: toolCall.id,
                         name: toolCall.function.name
                     });
+
+                    // fill_form signals that the UI form has been populated — stop immediately.
+                    // When the intent uses next_action, __fill_form__ lives in
+                    // execResponse.result.nextAction.result (not at the top level).
+                    const _r = execResponse.result as any;
+                    const _fillResult = _r?.__fill_form__
+                        ? _r
+                        : _r?.nextAction?.result?.__fill_form__
+                            ? _r.nextAction.result
+                            : null;
+                    if (_fillResult) {
+                        formFillResult = _fillResult;
+                        break;
+                    }
                 } catch (error) {
                     // Guardrail triggered or execution failed: Reject Action to LLM so it learns
                     const errorMessage = `Action rejected: ${error instanceof Error ? error.message : String(error)}`;
@@ -243,6 +258,14 @@ export class AgenticOrchestrator {
                         name: toolCall.function.name
                     });
                 }
+            }
+
+            if (formFillResult) {
+                return {
+                    status: "form_filled",
+                    threadId,
+                    result: formFillResult,
+                };
             }
 
             // Continue loop...
