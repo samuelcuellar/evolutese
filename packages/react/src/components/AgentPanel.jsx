@@ -265,6 +265,8 @@ export default function AgentPanel({
   modelLabel = "ai",
   placeholder = "Escribí un mensaje…",
   closeShortcutHint = "Ctrl+/",
+  sendHint = "Enter enviar · Shift+Enter nueva línea",
+  closeLabel = "cerrar",
   micState = "unsupported",
   onMicClick,
   voiceLevel = "basic",
@@ -602,8 +604,8 @@ export default function AgentPanel({
           color: "var(--text-muted,#444)",
           fontFamily: "var(--mono,monospace)",
         }}>
-          {"Enter enviar · Shift+Enter nueva línea"}
-          {onClose && ` · ${closeShortcutHint} cerrar`}
+          {sendHint}
+          {onClose && ` · ${closeShortcutHint} ${closeLabel}`}
         </div>
       </div>
     </div>
