@@ -40,6 +40,10 @@ export type AgentPanelProps = {
   placeholder?: string;
   /** Close shortcut label shown in the input hint. Default: `"Ctrl+/"`. */
   closeShortcutHint?: string;
+  /** Keyboard hint text shown below the input. Default: `"Enter enviar · Shift+Enter nueva línea"`. */
+  sendHint?: string;
+  /** Word appended after the close shortcut hint. Default: `"cerrar"`. */
+  closeLabel?: string;
   /** Voice input state. `"listening"` shows animated mic indicator. */
   micState?: "idle" | "listening" | "unsupported";
   /** Called when the user clicks the mic button. */

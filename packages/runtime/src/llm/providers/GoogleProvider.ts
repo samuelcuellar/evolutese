@@ -25,6 +25,24 @@ export class GoogleProvider implements LLMProvider {
             throw new Error("GoogleProvider is not configured. Missing API Key.");
         }
 
+        // gemini-2.5-flash + thinkingBudget:0 + tools occasionally returns STOP with empty content
+        const MAX_RETRIES = 2;
+        let lastError: Error | null = null;
+        for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+            try {
+                return await this._generate(request);
+            } catch (e: any) {
+                lastError = e;
+                const isEmptyStop = e?.message?.includes("no text and no function calls");
+                if (!isEmptyStop || attempt === MAX_RETRIES) throw e;
+                logger.warn(`[GoogleProvider] Empty STOP response, retrying (${attempt + 1}/${MAX_RETRIES})...`);
+            }
+        }
+        throw lastError;
+    }
+
+    private async _generate(request: LLMRequest): Promise<LLMResponse> {
+        if (!this.genAI) throw new Error("GoogleProvider is not configured. Missing API Key.");
         const { prompt, systemPrompt, temperature, maxTokens, model, history, tools } = request;
         const finalModel = model || this.defaultModel;
 
@@ -89,15 +107,16 @@ export class GoogleProvider implements LLMProvider {
                 mappedHistory.push({ role: 'user', parts: [{ text: prompt }] });
             }
 
-            // gemini-2.5-* enables thinking by default which conflicts with function calling
-            // and produces empty responses. Disable thinking when tools are present.
+            // gemini-2.5-* thinking: budget=0 causes consistent empty STOP responses in
+            // multi-turn conversations with tool call history. A small non-zero budget lets
+            // the model reason about tool calls without going overboard on tokens.
             const isThinkingModel = finalModel.includes("2.5");
             const generationConfig: Record<string, any> = {
                 temperature: temperature ?? 0.7,
                 maxOutputTokens: maxTokens,
             };
-            if (isThinkingModel && geminiTools) {
-                generationConfig.thinkingConfig = { thinkingBudget: 0 };
+            if (isThinkingModel) {
+                generationConfig.thinkingConfig = { thinkingBudget: 512 };
             }
 
             const result = await genModel.generateContent({
