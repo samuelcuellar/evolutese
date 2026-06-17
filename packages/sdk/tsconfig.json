@@ -15,12 +15,6 @@
       "@evolutese/runtime/*": [
         "../runtime/dist/*"
       ],
-      "@evolutese/runtime": [
-        "../runtime/dist"
-      ],
-      "@evolutese/runtime/*": [
-        "../runtime/dist/*"
-      ],
       "@evolutese/agent-catalog": [
         "../agent-catalog/dist"
       ],
