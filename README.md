@@ -177,6 +177,7 @@ Releases are managed with [Changesets](https://github.com/changesets/changesets)
 
 ```bash
 npx changeset
+```
 
 ---
 
