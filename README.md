@@ -166,24 +166,17 @@ evolutese doctor        # check environment and config
 
 ## Contributing
 
-Contributions are welcome — bugfixes, docs, tests, and new connectors are especially appreciated.
+Bug reports, suggestions, and pull requests are welcome.
 
 1. Fork the repository
 2. Create a feature branch from `develop`: `git checkout -b feat/my-feature`
-3. Commit your changes following [Conventional Commits](https://www.conventionalcommits.org/)
+3. Follow [Conventional Commits](https://www.conventionalcommits.org/) for commit messages
 4. Open a pull request against `develop`
-
-### Open Core Policy
-
-This repository contains the core engine, CLI, and local development framework of Evolutese. Our goal is to provide a robust, standalone runtime that developers can use and build on freely.
-
-To maintain a clear distinction between the community version and our enterprise offerings, features specifically designed for large-scale production — such as distributed memory (Redis), multi-tenancy, and the Agent Studio — are exclusive to [Evolutese Cloud](https://evolutese.com).
 
 Releases are managed with [Changesets](https://github.com/changesets/changesets). Add a changeset for any user-facing change:
 
 ```bash
 npx changeset
-```
 
 ---
 
