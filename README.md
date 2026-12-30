@@ -4,7 +4,7 @@
 
 [![npm](https://img.shields.io/npm/v/@evolutese/runtime)](https://www.npmjs.com/package/@evolutese/runtime)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![CI](https://github.com/evolutese/evolutese/actions/workflows/ci.yml/badge.svg)](https://github.com/evolutese/evolutese/actions/workflows/ci.yml)
+[![CI](https://github.com/samuelcuellar/evolutese/actions/workflows/ci.yml/badge.svg)](https://github.com/samuelcuellar/evolutese/actions/workflows/ci.yml)
 
 Evolutese is a declarative agent runtime for Node.js. Define agents in YAML or TypeScript, wire them to any LLM or connector, and expose them through Express, Next.js, or the React SDK — without building orchestration infrastructure from scratch.
 
