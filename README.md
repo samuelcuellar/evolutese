@@ -1,14 +1,12 @@
 # Evolutese
 
-> The agent runtime that powers [Evolutese Cloud](https://evolutese.com) — open-core, MIT licensed.
+> Open-source, MIT-licensed declarative agent runtime for Node.js.
 
 [![npm](https://img.shields.io/npm/v/@evolutese/runtime)](https://www.npmjs.com/package/@evolutese/runtime)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/samuelcuellar/evolutese/actions/workflows/ci.yml/badge.svg)](https://github.com/samuelcuellar/evolutese/actions/workflows/ci.yml)
 
 Evolutese is a declarative agent runtime for Node.js. Define agents in YAML or TypeScript, wire them to any LLM or connector, and expose them through Express, Next.js, or the React SDK — without building orchestration infrastructure from scratch.
-
-The same engine runs in production at Evolutese Cloud.
 
 ---
 
@@ -183,4 +181,4 @@ npx changeset
 
 ## License
 
-MIT — the same runtime that powers [Evolutese Cloud](https://evolutese.com).
+MIT — see [LICENSE](LICENSE).

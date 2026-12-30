@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "packageManager": "npm@10.0.0",
-  "description": "EvoluteSe - Open-core declarative agent runtime, SDK, and CLI",
+  "description": "EvoluteSe - Open-source declarative agent runtime, SDK, and CLI",
   "workspaces": [
     "packages/*",
     "examples"
