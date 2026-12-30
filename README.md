@@ -169,9 +169,9 @@ evolutese doctor        # check environment and config
 Bug reports, suggestions, and pull requests are welcome.
 
 1. Fork the repository
-2. Create a feature branch from `develop`: `git checkout -b feat/my-feature`
+2. Create a feature branch from `main`: `git checkout -b feat/my-feature`
 3. Follow [Conventional Commits](https://www.conventionalcommits.org/) for commit messages
-4. Open a pull request against `develop`
+4. Open a pull request against `main`
 
 Releases are managed with [Changesets](https://github.com/changesets/changesets). Add a changeset for any user-facing change:
 
